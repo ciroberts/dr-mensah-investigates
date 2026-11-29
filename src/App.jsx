@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import ReportInspection from "./components/documents/ReportInspection";
+import { scandburyIntakeReport } from "./cases/001-Scandbury/intakeReport";
+import { emptyProgress, readProgress, registerIntake, saveProgress } from "./state/caseProgress";
 import CaseBriefScreen from "./screens/CaseBriefScreen";
 import OrganizerScreen from "./screens/OrganizerScreen";
 import InvestigationScene from "./scenes/InvestigationScene";
@@ -85,14 +88,25 @@ export default function App() {
   const inspectionHistory = useRef([]);
   const [canInspectBack, setCanInspectBack] = useState(false);
   const [navigationMessage, setNavigationMessage] = useState("");
-  const [currentScreen, setCurrentScreen] = useState("brief");
-  const [currentLocationId, setCurrentLocationId] = useState(INITIAL_LOCATION_ID);
-  const [currentSceneId, setCurrentSceneId] = useState(INITIAL_SCENE_ID);
-  const [currentViewId, setCurrentViewId] = useState(null);
+  const [progress, setProgress] = useState(() => {
+    try { return readProgress(window.localStorage); } catch { return emptyProgress(); }
+  });
+  const [currentScreen, setCurrentScreen] = useState(progress.openingRead ? "investigation" : "brief");
+  const [reportInspection, setReportInspection] = useState(null);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [currentLocationId, setCurrentLocationId] = useState(getScene(progress.locationId, progress.sceneId) ? progress.locationId : INITIAL_LOCATION_ID);
+  const [currentSceneId, setCurrentSceneId] = useState(() => {
+    const savedScene = getScene(progress.locationId, progress.sceneId);
+    if (!savedScene) return INITIAL_SCENE_ID;
+    // Inspection Back history is transient. Resume at the location's main view
+    // rather than strand a saved inspection without its return destination.
+    return savedScene.allowsWorldTravel ? savedScene.id : getLocation(progress.locationId).initialSceneId;
+  });
+  const [currentViewId, setCurrentViewId] = useState(progress.viewId || null);
   const [lookTransition, setLookTransition] = useState(null);
   const [movementTransition, setMovementTransition] = useState(null);
-  const [discoveredMarkers, setDiscoveredMarkers] = useState(() => new Set());
-  const [organizerOpen, setOrganizerOpen] = useState(true);
+  const [discoveredMarkers, setDiscoveredMarkers] = useState(() => new Set(Array.isArray(progress.discoveredMarkers) ? progress.discoveredMarkers : []));
+  const [organizerOpen, setOrganizerOpen] = useState(false);
   const [transition, setTransition] = useState("idle");
   const [hudPosition, setHudPosition] = useState({ x: 0.955, y: 0.84 });
   const [travelCurtainVisible, setTravelCurtainVisible] = useState(false);
@@ -128,6 +142,36 @@ export default function App() {
     return () => window.removeEventListener("resize", keepHudVisible);
   }, []);
 
+  useEffect(() => {
+    try {
+      setSaveFailed(!saveProgress(window.localStorage, {
+        ...progress, locationId: currentLocationId, sceneId: currentSceneId,
+        viewId: currentViewId, discoveredMarkers: [...discoveredMarkers],
+      }));
+    } catch { setSaveFailed(true); }
+  }, [progress, currentLocationId, currentSceneId, currentViewId, discoveredMarkers]);
+
+  useEffect(() => {
+    if (currentLocationId !== "investigator-desk" || currentSceneId !== "case-package") return;
+    // Let the established 520ms focus zoom settle before presenting crisp document text.
+    const reportTimer = setTimeout(() => setReportInspection({
+      source: "desk", report: progress.documents[scandburyIntakeReport.id] || scandburyIntakeReport,
+    }), 520);
+    return () => clearTimeout(reportTimer);
+  }, [currentLocationId, currentSceneId, progress.documents]);
+
+  const beginAssignment = () => {
+    if (travelActive) return;
+    setTravelActive(true);
+    setTravelCurtainVisible(true);
+    travelTimers.current.push(setTimeout(() => {
+      setProgress((current) => ({ ...current, openingRead: true }));
+      setCurrentScreen("investigation");
+      setTravelCurtainVisible(false);
+      travelTimers.current.push(setTimeout(() => setTravelActive(false), TRAVEL_FADE_IN_MS));
+    }, TRAVEL_FADE_OUT_MS));
+  };
+
   const closeOrganizer = () => {
     if (transition !== "idle" || !organizerOpen || travelActive) return;
     setTransition("closing");
@@ -150,7 +194,7 @@ export default function App() {
 
   const handleTravel = (locationId, arrivalPoint) => {
     const destination = getLocation(locationId);
-    if (!destination || travelActive || navigationPending.current || movementTransition || lookTransition) return;
+    if (!destination || travelActive || navigationPending.current || movementTransition || lookTransition || !progress.discoveredLocationIds.includes(locationId)) return;
 
     const destinationSceneId = arrivalPoint?.sceneId || destination.initialSceneId;
     const destinationScene = getScene(destination.id, destinationSceneId);
@@ -330,8 +374,7 @@ export default function App() {
   };
 
   const handleLook = async (direction, targetViewId) => {
-    if (navigationPending.current) return;
-    if (!targetViewId || movementTransition || lookTransition || travelActive || organizerVisible) return;
+    if (navigationPending.current || reportInspection || !targetViewId || movementTransition || lookTransition || travelActive || organizerVisible) return;
     const currentScene = getScene(currentLocationId, currentSceneId);
     if (!currentScene?.views?.[targetViewId]) return;
 
@@ -389,16 +432,14 @@ export default function App() {
   const onHudPointerUp = () => { drag.current = null; };
   const onHudPointerCancel = () => { drag.current = null; };
 
-  if (currentScreen === "brief") {
-    return <CaseBriefScreen onBeginInvestigation={() => setCurrentScreen("investigation")} />;
-  }
-
   const scene = getScene(currentLocationId, currentSceneId);
   const organizerVisible = organizerOpen && transition !== "closing";
   const canWorldTravel = Boolean(scene?.allowsWorldTravel);
 
   return (
-    <div className="investigation-shell">
+    <>
+    {currentScreen === "brief" && <CaseBriefScreen onBeginInvestigation={beginAssignment} />}
+    {currentScreen === "investigation" && <div className="investigation-shell">
       <div className={`investigation-world${organizerVisible ? " investigation-world--organizer-open" : ""}`}>
         <InvestigationScene
           scene={scene}
@@ -424,6 +465,9 @@ export default function App() {
           currentLocationId={currentLocationId}
           currentSceneId={currentSceneId}
           onUnreadChange={setOrganizerUnread}
+          documents={Object.values(progress.documents)}
+          discoveredLocationIds={progress.discoveredLocationIds}
+          onInspectDocument={(report) => setReportInspection({ source: "organizer", report })}
         />
       </div>
 
@@ -453,14 +497,27 @@ export default function App() {
         <LocationTitle key={`${locationTitle.title}-${currentSceneId}`} {...locationTitle} />
       )}
 
-      <div
-        className={`travel-curtain${travelCurtainVisible ? " travel-curtain--visible" : ""}`}
-        aria-hidden="true"
-      />
 
 
+
+      {reportInspection && <ReportInspection
+        report={reportInspection.report}
+        fromDesk={reportInspection.source === "desk"}
+        onClose={() => {
+          const fromDesk = reportInspection.source === "desk";
+          setReportInspection(null);
+          if (fromDesk) {
+            setProgress((current) => registerIntake(current, scandburyIntakeReport, "scandbury-mansion"));
+            activateSceneMarker({ action: "inspection-back" });
+          }
+        }}
+      />}
+      {saveFailed && <p className="progress-save-notice" role="status">Local saving is unavailable. Case records remain available for this session, but may not survive a reload.</p>}
       {navigationMessage && <div className="transition-status" role="status">{navigationMessage}</div>}
       <MeaningfulAudioIndicator active={meaningfulAudio.active} firstUse={meaningfulAudio.firstUse} />
-    </div>
+    </div>}
+    {/* Keep one curtain mounted across the letter/desk boundary so both fades run. */}
+    <div className={`travel-curtain${travelCurtainVisible ? " travel-curtain--visible" : ""}`} aria-hidden="true" />
+    </>
   );
 }

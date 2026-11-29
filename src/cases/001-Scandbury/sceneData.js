@@ -17,8 +17,9 @@ export const caseScenes = {
             id: "case-package",
             x: 49,
             y: 59,
-            label: "Case Package",
-            type: "visible",
+            label: "Inspect Case Brief",
+            type: "proximity",
+            radius: 100,
             targetSceneId: "case-package",
           },
           {
