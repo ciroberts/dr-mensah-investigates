@@ -1,24 +1,20 @@
 import { useEffect, useRef, useState } from "react";
-import { initialCollabNotes } from "../cases/001-Scandbury/collabNotes.js";
 import { useCommunications } from "../communications/useCommunications.js";
 import "../styles/organizer.css";
 
 
-import { caseMap, mapRegions, mapLocations } from "../cases/001-Scandbury/mapData.js";
+import { caseMap, mapRegions, mapLocations as authoredMapLocations } from "../cases/001-Scandbury/mapData.js";
 
-/* =========================================================
-   COLLAB NOTES DATA
-========================================================= */
-
+import { initialCollabNotes } from "../cases/001-Scandbury/collabNotes";
 const notebookPages = initialCollabNotes;
 
-
-export default function OrganizerScreen({ onTravel, onClose, isVisible = true, canWorldTravel = false, currentLocationId, currentSceneId, onUnreadChange }) {
+export default function OrganizerScreen({ onTravel, onClose, isVisible = true, canWorldTravel = false, currentLocationId, currentSceneId, onUnreadChange, documents = [], discoveredLocationIds = [], onInspectDocument }) {
 
   /* =========================================================
      COLLAB NOTES STATE
   ========================================================= */
 
+  const mapLocations = authoredMapLocations.map((location) => ({ ...location, discovered: discoveredLocationIds.includes(location.id) }));
   const swipeStart = useRef(null);
 
   const onCoverPointerDown = (event, side) => {
@@ -399,7 +395,7 @@ export default function OrganizerScreen({ onTravel, onClose, isVisible = true, c
 
               <div className="pear-apps">
                 <button className="pear-app" type="button" onClick={() => setPearApp("map")}>
-                  <span>⌖</span><strong>MAP</strong><small>1 known location</small>
+                  <span>⌖</span><strong>MAP</strong><small>{mapLocations.filter((location) => location.discovered).length} known locations</small>
                 </button>
                 <button className="pear-app" type="button" onClick={openMessages}>
                   <span>▤</span><strong>MESSAGES</strong>
@@ -409,7 +405,7 @@ export default function OrganizerScreen({ onTravel, onClose, isVisible = true, c
                   <span>☎</span><strong>CALLS</strong><small>Auto-record enabled</small>
                 </button>
                 <button className="pear-app" type="button" onClick={() => setPearApp("files")}>
-                  <span>▰</span><strong>FILES</strong><small>0 new</small>
+                  <span>▰</span><strong>FILES</strong><small>{documents.length} case documents</small>
                 </button>
               </div>
             </>
@@ -520,8 +516,10 @@ export default function OrganizerScreen({ onTravel, onClose, isVisible = true, c
 
           {pearApp === "files" && (
             <div className="pear-app-screen">
-              <div className="pear-app-header"><button type="button" onClick={() => setPearApp("home")}>‹</button><strong>Files</strong></div>
-              <div className="pear-system-card"><strong>No new files</strong><p>Case recordings and received documents will appear here.</p></div>
+              <div className="pear-app-header"><button type="button" onClick={() => setPearApp("home")} aria-label="Back to Pear home">‹</button><strong>Files</strong></div>
+              <div className="pear-system-card"><strong>Case documents</strong><p>Original assignment records are retained here.</p></div>
+              {documents.length === 0 && <p>No documents filed.</p>}
+              {documents.map((document) => <button className="pear-call-row" type="button" key={document.id} onClick={() => onInspectDocument?.(document)}><span>Case Intake Report<small>{document.title}</small></span><b>↗</b></button>)}
             </div>
           )}
 
@@ -694,8 +692,7 @@ export default function OrganizerScreen({ onTravel, onClose, isVisible = true, c
                         <circle cx="10.8" cy="10.8" r="6.8" />
                         <path d="M16 16l5 5M7.8 10.8h6" />
                       </svg>
-                    </button>
-                    }
+                    </button>}
                   </div>
                 )}
               </div>
@@ -743,39 +740,6 @@ export default function OrganizerScreen({ onTravel, onClose, isVisible = true, c
           )}
 
 
-          {/* ===================================================
-              FILES
-          =================================================== */}
-
-          {pearApp === "files" && (
-
-            <div className="pear-app-screen">
-
-              <div className="pear-app-header">
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPearApp("home")
-                  }
-                  aria-label="Back to Pear home"
-                >
-                  ‹
-                </button>
-
-                <strong>
-                  Files
-                </strong>
-
-              </div>
-
-              <p>
-                No files available yet.
-              </p>
-
-            </div>
-
-          )}
 
         </div>
 
