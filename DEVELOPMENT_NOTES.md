@@ -85,3 +85,10 @@ The active scene is now `desk-intake-office-v2.png`. The envelope is depicted as
 The framed keepsake now depicts Mensah and Amara together inside the newly established office, arranging the first desk rather than standing outside the storefront. It retains a small sepia candid treatment, with no definitive approved facial likenesses. The office interior and character depiction remain provisional art for review.
 
 The original and first revised desk assets are retained. A new image filename avoids stale cached artwork. No report text, saved-progress identifiers, intercom logic, mansion assets, or navigation timing is changed by this revision.
+
+
+### Desk photograph revision: supplied Mensah appearance reference
+
+The active scene is now `desk-intake-office-v3.png`. The photograph inside the existing wooden frame matches the user-supplied two-person portrait reference: Dr. Mensah wears his brown tweed suit, patterned tie and dark rectangular glasses, with short curly hair and a salt-and-pepper beard; Amara matches the accompanying portrait in a light blouse and glasses. They stand with folded arms beside the Mensah Investigations office door. The supplied reference establishes Mensah’s official look and supersedes the earlier provisional rear-view depiction for him.
+
+Only the framed photographic print was targeted in the image edit. The corrected C4 envelope and mostly inserted A4 report, framing, lighting, photo frame, surrounding desk objects, hotspot coordinates, focus framing, inspection sounds, document renderer and game logic remain as in the preceding revision. All earlier scene assets remain available. A versioned filename avoids stale cached artwork.
