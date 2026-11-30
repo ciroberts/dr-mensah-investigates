@@ -92,3 +92,8 @@ The original and first revised desk assets are retained. A new image filename av
 The active scene is now `desk-intake-office-v3.png`. The photograph inside the existing wooden frame matches the user-supplied two-person portrait reference: Dr. Mensah wears his brown tweed suit, patterned tie and dark rectangular glasses, with short curly hair and a salt-and-pepper beard; Amara matches the accompanying portrait in a light blouse and glasses. They stand with folded arms beside the Mensah Investigations office door. The supplied reference establishes Mensah’s official look and supersedes the earlier provisional rear-view depiction for him.
 
 Only the framed photographic print was targeted in the image edit. The corrected C4 envelope and mostly inserted A4 report, framing, lighting, photo frame, surrounding desk objects, hotspot coordinates, focus framing, inspection sounds, document renderer and game logic remain as in the preceding revision. All earlier scene assets remain available. A versioned filename avoids stale cached artwork.
+
+
+### Opening-letter mansion photograph
+
+The opening letter now references the approved `exterior-front-closed.webp` arrival artwork rather than the older sepia mansion photograph. This reuses the exact existing architecture, gates, palms and intercom appearance rather than generating a potentially inconsistent building. The letter's physical photo frame/tape styling and wording are retained. New intake reports share `brief.briefPhoto`, so their supporting photograph matches as well. Previously registered original intake snapshots remain unchanged, preserving their immutable-record behavior. The old photo asset is kept for historical records.

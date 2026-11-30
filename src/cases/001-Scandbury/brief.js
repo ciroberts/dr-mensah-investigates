@@ -24,7 +24,7 @@ const scandburyBrief = {
     ],
 
     briefPhoto:
-        "/cases/001-scandbury/images/scandbury-mansion.webp",
+        "/assets/scenes/001-scandbury-mansion/exterior-front-closed.webp",
 
     briefPhotoCaption:
         "Scandbury Mansion",
