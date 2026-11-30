@@ -2,7 +2,7 @@ export const INITIAL_LOCATION_ID = "investigator-desk";
 export const INITIAL_SCENE_ID = "desk-main";
 
 // Keep the desk and both optical inspections on the same artwork.
-const WORKSTATION_IMAGE = "/assets/scenes/001-investigator-desk/desk-intake-office.png";
+const WORKSTATION_IMAGE = "/assets/scenes/001-investigator-desk/desk-intake-office-v2.png";
 
 export const caseScenes = {
   "investigator-desk": {
@@ -19,8 +19,8 @@ export const caseScenes = {
         markers: [
           {
             id: "case-package",
-            x: 55,
-            y: 48,
+            x: 54,
+            y: 40,
             label: "Inspect Case Brief",
             type: "proximity",
             radius: 100,
@@ -43,7 +43,7 @@ export const caseScenes = {
         image: WORKSTATION_IMAGE,
         fullImagePlane: true,
         alt: "The original Case Intake Report emerging from its Mensah Investigations envelope",
-        focus: { x: 55, y: 48, scale: 1.85, centerOnImage: true },
+        focus: { x: 54, y: 40, scale: 1.85, centerOnImage: true },
         markers: [
         ],
       },
@@ -52,7 +52,7 @@ export const caseScenes = {
         allowsWorldTravel: false,
         image: WORKSTATION_IMAGE,
         fullImagePlane: true,
-        alt: "Dr. Kofi Mensah and Amara Okoye outside the newly established Mensah Investigations office",
+        alt: "Dr. Kofi Mensah and Amara Okoye inside the newly established Mensah Investigations office",
         focus: { x: 35, y: 22, scale: 2.25, centerOnImage: true },
         markers: [
         ],

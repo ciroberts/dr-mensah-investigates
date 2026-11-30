@@ -6,7 +6,7 @@ This integration starts from `e22e708` (`Restore preferred local Mensah version`
 
 The following match the preferred baseline exactly:
 
-- All `public` assets, including the high-resolution `intercom-close.webp`, mansion WebP views, ambient motion MP4 and foliage mask.
+- Original baseline `public` assets, including the high-resolution `intercom-close.webp`, mansion WebP views, ambient motion MP4 and foliage mask.
 - All Scandbury Mansion scene definitions, including hotspot positions, proximity radii, inspection targets, scene movement, arrival title, and ambient-video configuration.
 - Mansion rendering behavior, movement CSS, proximity-dot component, communications code, original letter data, and canonical collaboration records. The later desk-only optical framing extension is described below.
 - Intercom call remains the existing placeholder. It does not open the gate. Dialogue and the eventual authorized gate-opening outcome remain future work.
@@ -76,3 +76,12 @@ All three desk states share the same new image so it does not revert during repo
 Validation: production build passes, six persistence tests pass, lint retains the same seven existing warnings. Desktop (1440×900) and phone (390×844) browser checks verify the new image, report opening and one-time registration, photo inspection and Back, shared artwork across all desk states, and both lens cues without JavaScript or asset errors. Phone photo framing was visually inspected. A separate browser regression verifies desk → report → map → original mansion and masked video → high-resolution intercom → Back.
 
 Codespaces need not be deleted after updates. Stop Vite, check the branch and local changes, pull the merged `main` with `git pull --ff-only origin main`, install dependencies if their lockfile changed, and restart `npm run dev`. Use the newly printed preview address. Browser saves are separate from source updates; use a private window or the explicit save reset above when testing a fresh opening.
+
+
+### Desk artwork revision: full-size envelope and interior photograph
+
+The active scene is now `desk-intake-office-v2.png`. The envelope is depicted as a C4 document envelope (229 × 324 mm) sized to hold an uncreased A4 report (210 × 297 mm). The report is narrower than the envelope pocket, its long axis follows the envelope, and most of the sheet is hidden behind an intact envelope front; only its upper letterhead/title/stamp strip protrudes. This replaces the earlier oversized-sheet/torn-pouch composition. The report hotspot and optical focus are recalibrated to 54%, 40%, over the exposed header.
+
+The framed keepsake now depicts Mensah and Amara together inside the newly established office, arranging the first desk rather than standing outside the storefront. It retains a small sepia candid treatment, with no definitive approved facial likenesses. The office interior and character depiction remain provisional art for review.
+
+The original and first revised desk assets are retained. A new image filename avoids stale cached artwork. No report text, saved-progress identifiers, intercom logic, mansion assets, or navigation timing is changed by this revision.
