@@ -6,9 +6,9 @@ This integration starts from `e22e708` (`Restore preferred local Mensah version`
 
 The following match the preferred baseline exactly:
 
-- All `public` assets, including the high-resolution `intercom-close.webp`, mansion WebP views, ambient motion MP4 and foliage mask.
+- Original baseline `public` assets, including the high-resolution `intercom-close.webp`, mansion WebP views, ambient motion MP4 and foliage mask.
 - All Scandbury Mansion scene definitions, including hotspot positions, proximity radii, inspection targets, scene movement, arrival title, and ambient-video configuration.
-- Scene renderer, movement CSS, proximity-dot component, communications code, original letter data, and canonical collaboration records.
+- Mansion rendering behavior, movement CSS, proximity-dot component, communications code, original letter data, and canonical collaboration records. The later desk-only optical framing extension is described below.
 - Intercom call remains the existing placeholder. It does not open the gate. Dialogue and the eventual authorized gate-opening outcome remain future work.
 
 Only the office document hotspot is renamed **Inspect Case Brief** and changed to the existing proximity mechanic. The opening letter retains its wording and approved photograph, gains the shared restrained red stamp, and fades to the office with the organiser closed.
@@ -63,3 +63,37 @@ The full desktop organiser still scales down on mobile; redesigning that existin
 ## Remaining canonical information
 
 Exact opening/disappearance dates, a named player investigator, reporting party/contact details, priority/status, internal filing reference, and a precise postal address have not been supplied as canonical data. Omit those fields until established. The visual mockup supplies layout guidance, not case facts. A standalone approved heraldic letterhead asset is not supplied, so the report retains its restrained typographic MI mark.
+
+
+## Desk artwork: matching intake and office-opening photograph
+
+A new versioned scene asset, `public/assets/scenes/001-investigator-desk/desk-intake-office.png`, replaces the loose boarding pass and loose mansion photograph protruding from the desk envelope with a partial view of the actual intake-report design. The scene shows ivory paper, the MI monogram, Mensah Investigations letterhead, report heading and restrained red Official Copy stamp. The report remains partially inside the original tan envelope. Detailed reading continues in the existing HTML report; the illustration is a recognition cue, not a replacement for accessible document text.
+
+The wooden frame now contains a modest sepia office-opening keepsake: Mensah and Amara seen at a distance from behind outside the newly established practice. No approved character likenesses were supplied; the figures and office exterior are provisional art for review, not definitive facial references. The original desk asset remains untouched at `desk-main.png`. The artwork was edited with the image-generation tool using the original desk and an actual screenshot of the HTML intake as references.
+
+All three desk states share the same new image so it does not revert during report or photo inspection. The report marker/focus moves to the exposed paper at 55%, 48%. Photo inspection retains its existing scale and sound but now centres its image-authored subject after cover cropping. Desk-only `fullImagePlane` and `focus.centerOnImage` settings keep the full artwork available to this optical movement, avoiding blank areas or an offscreen photograph on phones. Mansion/intercom scene data, assets, styles, interaction logic and camera settings are unchanged; the renderer's new framing path is opt-in for the desk states only.
+
+Validation: production build passes, six persistence tests pass, lint retains the same seven existing warnings. Desktop (1440×900) and phone (390×844) browser checks verify the new image, report opening and one-time registration, photo inspection and Back, shared artwork across all desk states, and both lens cues without JavaScript or asset errors. Phone photo framing was visually inspected. A separate browser regression verifies desk → report → map → original mansion and masked video → high-resolution intercom → Back.
+
+Codespaces need not be deleted after updates. Stop Vite, check the branch and local changes, pull the merged `main` with `git pull --ff-only origin main`, install dependencies if their lockfile changed, and restart `npm run dev`. Use the newly printed preview address. Browser saves are separate from source updates; use a private window or the explicit save reset above when testing a fresh opening.
+
+
+### Desk artwork revision: full-size envelope and interior photograph
+
+The active scene is now `desk-intake-office-v2.png`. The envelope is depicted as a C4 document envelope (229 × 324 mm) sized to hold an uncreased A4 report (210 × 297 mm). The report is narrower than the envelope pocket, its long axis follows the envelope, and most of the sheet is hidden behind an intact envelope front; only its upper letterhead/title/stamp strip protrudes. This replaces the earlier oversized-sheet/torn-pouch composition. The report hotspot and optical focus are recalibrated to 54%, 40%, over the exposed header.
+
+The framed keepsake now depicts Mensah and Amara together inside the newly established office, arranging the first desk rather than standing outside the storefront. It retains a small sepia candid treatment, with no definitive approved facial likenesses. The office interior and character depiction remain provisional art for review.
+
+The original and first revised desk assets are retained. A new image filename avoids stale cached artwork. No report text, saved-progress identifiers, intercom logic, mansion assets, or navigation timing is changed by this revision.
+
+
+### Desk photograph revision: supplied Mensah appearance reference
+
+The active scene is now `desk-intake-office-v3.png`. The photograph inside the existing wooden frame matches the user-supplied two-person portrait reference: Dr. Mensah wears his brown tweed suit, patterned tie and dark rectangular glasses, with short curly hair and a salt-and-pepper beard; Amara matches the accompanying portrait in a light blouse and glasses. They stand with folded arms beside the Mensah Investigations office door. The supplied reference establishes Mensah’s official look and supersedes the earlier provisional rear-view depiction for him.
+
+Only the framed photographic print was targeted in the image edit. The corrected C4 envelope and mostly inserted A4 report, framing, lighting, photo frame, surrounding desk objects, hotspot coordinates, focus framing, inspection sounds, document renderer and game logic remain as in the preceding revision. All earlier scene assets remain available. A versioned filename avoids stale cached artwork.
+
+
+### Opening-letter mansion photograph
+
+The opening letter now references the approved `exterior-front-closed.webp` arrival artwork rather than the older sepia mansion photograph. This reuses the exact existing architecture, gates, palms and intercom appearance rather than generating a potentially inconsistent building. The letter's physical photo frame/tape styling and wording are retained. New intake reports share `brief.briefPhoto`, so their supporting photograph matches as well. Previously registered original intake snapshots remain unchanged, preserving their immutable-record behavior. The old photo asset is kept for historical records.

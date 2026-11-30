@@ -1,6 +1,9 @@
 export const INITIAL_LOCATION_ID = "investigator-desk";
 export const INITIAL_SCENE_ID = "desk-main";
 
+// Keep the desk and both optical inspections on the same artwork.
+const WORKSTATION_IMAGE = "/assets/scenes/001-investigator-desk/desk-intake-office-v3.png";
+
 export const caseScenes = {
   "investigator-desk": {
     id: "investigator-desk",
@@ -10,13 +13,14 @@ export const caseScenes = {
       "desk-main": {
         id: "desk-main",
         allowsWorldTravel: true,
-        image: "/assets/scenes/001-investigator-desk/desk-main.png",
+        image: WORKSTATION_IMAGE,
+        fullImagePlane: true,
         alt: "Mensah Investigations investigator workstation",
         markers: [
           {
             id: "case-package",
-            x: 49,
-            y: 59,
+            x: 54,
+            y: 40,
             label: "Inspect Case Brief",
             type: "proximity",
             radius: 100,
@@ -36,18 +40,20 @@ export const caseScenes = {
       "case-package": {
         id: "case-package",
         allowsWorldTravel: false,
-        image: "/assets/scenes/001-investigator-desk/desk-main.png",
-        alt: "Close view of the Mensah Investigations case package",
-        focus: { x: 49, y: 58, scale: 1.85 },
+        image: WORKSTATION_IMAGE,
+        fullImagePlane: true,
+        alt: "The original Case Intake Report emerging from its Mensah Investigations envelope",
+        focus: { x: 54, y: 40, scale: 1.85, centerOnImage: true },
         markers: [
         ],
       },
       "office-photo": {
         id: "office-photo",
         allowsWorldTravel: false,
-        image: "/assets/scenes/001-investigator-desk/desk-main.png",
-        alt: "Close view of a framed office photograph",
-        focus: { x: 35, y: 22, scale: 2.25 },
+        image: WORKSTATION_IMAGE,
+        fullImagePlane: true,
+        alt: "Dr. Kofi Mensah and Amara Okoye inside the newly established Mensah Investigations office",
+        focus: { x: 35, y: 22, scale: 2.25, centerOnImage: true },
         markers: [
         ],
       },

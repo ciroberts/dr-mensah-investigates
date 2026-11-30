@@ -82,10 +82,27 @@ export default function InvestigationScene({
   // Atmosphere authored on the base scene currently belongs to the canonical front view.
   const atmosphere = view?.atmosphere ?? ((scene.views && view?.id !== scene.initialViewId) ? null : scene.atmosphere);
 
-  const focusStyle = scene.focus ? {
-    "--scene-scale": scene.focus.scale,
-    "--scene-origin-x": `${scene.focus.x}%`,
-    "--scene-origin-y": `${scene.focus.y}%`,
+  // Desk inspections may centre an image-authored subject after cover cropping.
+  // Keep the existing optical transition; only its framing changes.
+  const focusPoint = scene.focus?.centerOnImage ? {
+    x: (viewport.width - imageSize.width * coverScale) / 2 + scene.focus.x / 100 * imageSize.width * coverScale,
+    y: (viewport.height - imageSize.height * coverScale) / 2 + scene.focus.y / 100 * imageSize.height * coverScale,
+  } : null;
+  const focusStyle = scene.focus || scene.fullImagePlane ? {
+    ...(scene.fullImagePlane ? {
+      width: imageSize.width * coverScale,
+      height: imageSize.height * coverScale,
+      left: (viewport.width - imageSize.width * coverScale) / 2,
+      top: (viewport.height - imageSize.height * coverScale) / 2,
+      right: "auto", bottom: "auto",
+    } : {}),
+    "--scene-scale": scene.focus?.scale ?? 1,
+    "--scene-origin-x": `${scene.focus?.x ?? 50}%`,
+    "--scene-origin-y": `${scene.focus?.y ?? 50}%`,
+    ...(focusPoint ? {
+      transformOrigin: scene.fullImagePlane ? `${scene.focus.x}% ${scene.focus.y}%` : `${focusPoint.x}px ${focusPoint.y}px`,
+      transform: `translate(${viewport.width / 2 - focusPoint.x}px, ${viewport.height / 2 - focusPoint.y}px) scale(${scene.focus.scale})`,
+    } : {}),
   } : undefined;
 
   const turnDirection = lookTransition?.direction || lookTransition;
