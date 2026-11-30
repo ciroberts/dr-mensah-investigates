@@ -8,7 +8,7 @@ The following match the preferred baseline exactly:
 
 - All `public` assets, including the high-resolution `intercom-close.webp`, mansion WebP views, ambient motion MP4 and foliage mask.
 - All Scandbury Mansion scene definitions, including hotspot positions, proximity radii, inspection targets, scene movement, arrival title, and ambient-video configuration.
-- Scene renderer, movement CSS, proximity-dot component, communications code, original letter data, and canonical collaboration records.
+- Mansion rendering behavior, movement CSS, proximity-dot component, communications code, original letter data, and canonical collaboration records. The later desk-only optical framing extension is described below.
 - Intercom call remains the existing placeholder. It does not open the gate. Dialogue and the eventual authorized gate-opening outcome remain future work.
 
 Only the office document hotspot is renamed **Inspect Case Brief** and changed to the existing proximity mechanic. The opening letter retains its wording and approved photograph, gains the shared restrained red stamp, and fades to the office with the organiser closed.
@@ -63,3 +63,16 @@ The full desktop organiser still scales down on mobile; redesigning that existin
 ## Remaining canonical information
 
 Exact opening/disappearance dates, a named player investigator, reporting party/contact details, priority/status, internal filing reference, and a precise postal address have not been supplied as canonical data. Omit those fields until established. The visual mockup supplies layout guidance, not case facts. A standalone approved heraldic letterhead asset is not supplied, so the report retains its restrained typographic MI mark.
+
+
+## Desk artwork: matching intake and office-opening photograph
+
+A new versioned scene asset, `public/assets/scenes/001-investigator-desk/desk-intake-office.png`, replaces the loose boarding pass and loose mansion photograph protruding from the desk envelope with a partial view of the actual intake-report design. The scene shows ivory paper, the MI monogram, Mensah Investigations letterhead, report heading and restrained red Official Copy stamp. The report remains partially inside the original tan envelope. Detailed reading continues in the existing HTML report; the illustration is a recognition cue, not a replacement for accessible document text.
+
+The wooden frame now contains a modest sepia office-opening keepsake: Mensah and Amara seen at a distance from behind outside the newly established practice. No approved character likenesses were supplied; the figures and office exterior are provisional art for review, not definitive facial references. The original desk asset remains untouched at `desk-main.png`. The artwork was edited with the image-generation tool using the original desk and an actual screenshot of the HTML intake as references.
+
+All three desk states share the same new image so it does not revert during report or photo inspection. The report marker/focus moves to the exposed paper at 55%, 48%. Photo inspection retains its existing scale and sound but now centres its image-authored subject after cover cropping. Desk-only `fullImagePlane` and `focus.centerOnImage` settings keep the full artwork available to this optical movement, avoiding blank areas or an offscreen photograph on phones. Mansion/intercom scene data, assets, styles, interaction logic and camera settings are unchanged; the renderer's new framing path is opt-in for the desk states only.
+
+Validation: production build passes, six persistence tests pass, lint retains the same seven existing warnings. Desktop (1440×900) and phone (390×844) browser checks verify the new image, report opening and one-time registration, photo inspection and Back, shared artwork across all desk states, and both lens cues without JavaScript or asset errors. Phone photo framing was visually inspected. A separate browser regression verifies desk → report → map → original mansion and masked video → high-resolution intercom → Back.
+
+Codespaces need not be deleted after updates. Stop Vite, check the branch and local changes, pull the merged `main` with `git pull --ff-only origin main`, install dependencies if their lockfile changed, and restart `npm run dev`. Use the newly printed preview address. Browser saves are separate from source updates; use a private window or the explicit save reset above when testing a fresh opening.
