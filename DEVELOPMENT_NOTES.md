@@ -15,7 +15,7 @@ Only the office document hotspot is renamed **Inspect Case Brief** and changed t
 
 ## Restored document workflow
 
-Inspecting the physical case document uses the existing desk focus zoom and lens cue. Once the zoom settles, a native modal presents selectable HTML report text, ivory textured paper, formal ruled sections, consistent letterhead, an oval Official Copy stamp, and the approved Scandbury photograph. Desktop uses a supporting-photo column; mobile uses a readable single-column document. Escape and Return to desk close the report and use the existing Back history and return-inspection sound.
+Inspecting the physical case document uses the existing desk focus zoom and lens cue. During the report-specific optical entry, a native modal presents selectable HTML report text, ivory textured paper, formal ruled sections, consistent letterhead, an oval Official Copy stamp, and the approved Scandbury photograph. Desktop uses a supporting-photo column; mobile uses a readable single-column document. Escape and Return to desk close the report and use the existing Back history and return-inspection sound.
 
 Closing the initial desk report registers a detached original record, records a stable completion event, and makes Scandbury Mansion available on the map. The organiser and map never open automatically. **Pear → Files → Case Intake Report** retains access from the desk and mansion, including while inspecting the intercom. Reading the archive does not replace the intercom’s Back history. The duplicate Files placeholder is removed so only one Files view renders.
 
@@ -97,3 +97,14 @@ Only the framed photographic print was targeted in the image edit. The corrected
 ### Opening-letter mansion photograph
 
 The opening letter now references the approved `exterior-front-closed.webp` arrival artwork rather than the older sepia mansion photograph. This reuses the exact existing architecture, gates, palms and intercom appearance rather than generating a potentially inconsistent building. The letter's physical photo frame/tape styling and wording are retained. New intake reports share `brief.briefPhoto`, so their supporting photograph matches as well. Previously registered original intake snapshots remain unchanged, preserving their immutable-record behavior. The old photo asset is kept for historical records.
+
+
+## Examination treatment: physical objects and readable documents
+
+The opening-letter photograph now uses one shallow contact shadow (`0 1px 2px` at 16% opacity), rather than the previous drop shadow plus two image shadows. A subtle CSS print treatment applies `sepia(.24) saturate(.78) contrast(.97)` to the photograph only; the caption and tape retain their colors, and the approved source artwork is unchanged.
+
+The desk now distinguishes two examination entries. Physical photographs retain the existing lens cue and scene-only focus zoom. The case-package scene is authored as `inspection: "document"`: after the same 95ms sound lead, App opens the readable report during the camera movement, instead of waiting a further 520ms and switching abruptly after the desk zoom completes. The report uses a short 340ms scale-and-motion-blur entry with the same easing as directional views. Its surroundings and reading controls settle within that entry. The paper finishes sharp and selectable.
+
+Report exit, physical-photo Back, and the existing lens-out cue are unchanged. Opening an archived report from Pear Files does not play the desk entry. Reduced-motion preference disables the added scale/blur and fades. Document opening is tied to the explicit inspection activation rather than a scene/data effect, so registration updates cannot reopen a report after a quick close.
+
+Validation: production build and six persistence tests pass; lint retains seven existing warnings. Browser checks at desktop and phone widths verified the print treatment, report opening during the lens cue, settled sharp text, rapid repeated activation, early Escape, preserved photo zoom/Back, one-time registration, and unanimated archive access. A reduced-motion desktop run also passed. The sampled normal-motion document appeared 132–163ms after the lens cue. A desktop regression verified the existing mansion directional turns and intercom inspect/Back flow. No JavaScript errors were reported.

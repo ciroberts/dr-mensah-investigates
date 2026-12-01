@@ -39,6 +39,7 @@ export const caseScenes = {
       },
       "case-package": {
         id: "case-package",
+        inspection: "document",
         allowsWorldTravel: false,
         image: WORKSTATION_IMAGE,
         fullImagePlane: true,

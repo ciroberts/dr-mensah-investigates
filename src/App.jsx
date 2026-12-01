@@ -151,15 +151,6 @@ export default function App() {
     } catch { setSaveFailed(true); }
   }, [progress, currentLocationId, currentSceneId, currentViewId, discoveredMarkers]);
 
-  useEffect(() => {
-    if (currentLocationId !== "investigator-desk" || currentSceneId !== "case-package") return;
-    // Let the established 520ms focus zoom settle before presenting crisp document text.
-    const reportTimer = setTimeout(() => setReportInspection({
-      source: "desk", report: progress.documents[scandburyIntakeReport.id] || scandburyIntakeReport,
-    }), 520);
-    return () => clearTimeout(reportTimer);
-  }, [currentLocationId, currentSceneId, progress.documents]);
-
   const beginAssignment = () => {
     if (travelActive) return;
     setTravelActive(true);
@@ -280,6 +271,13 @@ export default function App() {
         navigationPending.current = false;
         setCurrentSceneId(marker.targetSceneId);
         setCurrentViewId(marker.targetViewId ?? nextScene.initialViewId ?? null);
+        // A readable document joins the optical movement immediately. Physical
+        // objects keep the existing scene-only zoom; both share the lens cue.
+        if (nextScene.inspection === "document" && !marker.returning) {
+          setReportInspection({
+            source: "desk", report: progress.documents[scandburyIntakeReport.id] || scandburyIntakeReport,
+          });
+        }
         focusTimers.current = [];
       }, FOCUS_AUDIO_LEAD_MS));
       return;
