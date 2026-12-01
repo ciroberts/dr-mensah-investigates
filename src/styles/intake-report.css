@@ -152,3 +152,42 @@
     border-right: 0;
   }
 }
+
+
+/* Document examination: same brief optical blur/easing as directional views.
+   Start with the lens cue, not after a separate completed desk zoom. */
+.report-inspection--focus-entry {
+  animation: report-surface-in 340ms cubic-bezier(.3, .05, .25, 1) both;
+}
+.report-inspection--focus-entry::backdrop {
+  animation: report-surface-in 340ms cubic-bezier(.3, .05, .25, 1) both;
+}
+.report-inspection--focus-entry .intake-paper {
+  transform-origin: 54% 40%;
+  animation: report-focus-in 340ms cubic-bezier(.3, .05, .25, 1) both;
+}
+.report-inspection--focus-entry .report-inspection__toolbar,
+.report-inspection--focus-entry .report-inspection__end {
+  animation: report-controls-in 340ms linear both;
+}
+@keyframes report-surface-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes report-focus-in {
+  from { transform: translateY(12px) scale(.84); filter: blur(8px); }
+  to { transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes report-controls-in {
+  0%, 65% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .report-inspection--focus-entry,
+  .report-inspection--focus-entry::backdrop,
+  .report-inspection--focus-entry .intake-paper,
+  .report-inspection--focus-entry .report-inspection__toolbar,
+  .report-inspection--focus-entry .report-inspection__end {
+    animation: none;
+  }
+}

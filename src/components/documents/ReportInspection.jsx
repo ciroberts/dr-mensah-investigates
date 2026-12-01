@@ -15,7 +15,7 @@ export default function ReportInspection({ report, onClose, fromDesk }) {
       if (previous?.isConnected) previous.focus();
     };
   }, []);
-  return <dialog ref={dialog} className="report-inspection" aria-labelledby="intake-report-title" onCancel={(event) => { event.preventDefault(); onClose(); }}>
+  return <dialog ref={dialog} className={`report-inspection${fromDesk ? " report-inspection--focus-entry" : ""}`} aria-labelledby="intake-report-title" onCancel={(event) => { event.preventDefault(); onClose(); }}>
     <div className="report-inspection__toolbar"><span>Mensah Investigations · Case {report.caseReference}</span><button type="button" onClick={onClose} autoFocus>{fromDesk ? "Return to desk" : "Return to organiser"}</button></div>
     <CaseIntakeReport report={report} />
     <div className="report-inspection__end"><button type="button" onClick={onClose}>{fromDesk ? "Return to desk" : "Return to organiser"}</button></div>

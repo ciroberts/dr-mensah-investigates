@@ -125,15 +125,15 @@
 
     transform: rotate(-2.5deg);
 
-    filter: drop-shadow(3px 7px 5px rgba(0, 0, 0, 0.25));
+    /* One close contact shadow on the print, rather than stacked floating shadows. */
+    filter: none;
 }
 
 .case-photo img {
     width: 100%;
     display: block;
 
-    box-shadow:
-        2px 3px 5px rgba(0, 0, 0, 0.16);
+    box-shadow: none;
 }
 
 
@@ -187,8 +187,8 @@
 .photo-image {
     overflow: hidden;
 
-    box-shadow:
-        3px 6px 8px rgba(0, 0, 0, .28);
+    border: 1px solid rgba(89, 72, 48, .18);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .16);
 }
 
 .photo-image img {
@@ -200,6 +200,7 @@
        baked-in black outer edge gets cropped away.
     */
     transform: scale(1.055);
+    filter: sepia(.24) saturate(.78) contrast(.97);
 }
 
 .case-photo::before {
