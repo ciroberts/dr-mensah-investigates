@@ -1,3 +1,4 @@
+import FirmMark from "../branding/FirmMark";
 import OfficialSeal from "../documents/OfficialSeal";
 import CasePhoto from "./CasePhoto";
 
@@ -6,6 +7,7 @@ export default function CaseBriefDocument({ caseData, onBegin }) {
         <article className="case-paper">
 
             <div className="case-heading">
+                <FirmMark />
                 <p className="case-number">
                     CASE {caseData.caseNumber}
                 </p>

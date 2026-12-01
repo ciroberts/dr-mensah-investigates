@@ -1,0 +1,4 @@
+.firm-mark { display: block; width: 100px; height: 68px; object-fit: cover; }
+.intake-letterhead .firm-mark { margin: 0 auto 12px; }
+.case-heading .firm-mark { float: left; width: 88px; height: 60px; margin: 0 16px 8px 0; }
+.case-heading { display: flow-root; }

@@ -1,3 +1,5 @@
+import { scandburyIntakeReport } from "./intakeReport.js";
+
 export const INITIAL_LOCATION_ID = "investigator-desk";
 export const INITIAL_SCENE_ID = "desk-main";
 
@@ -40,6 +42,8 @@ export const caseScenes = {
       "case-package": {
         id: "case-package",
         inspection: "document",
+        document: scandburyIntakeReport,
+        unlockLocationId: "scandbury-mansion",
         allowsWorldTravel: false,
         image: WORKSTATION_IMAGE,
         fullImagePlane: true,
@@ -50,6 +54,10 @@ export const caseScenes = {
       },
       "office-photo": {
         id: "office-photo",
+        inspection: "photograph",
+        detailImage: "/assets/photos/mensah-amara-office-opening.png",
+        detailAlt: "Dr. Kofi Mensah and Amara Okoye at the Mensah Investigations office",
+        detailCaption: "Mensah Investigations — opening the office",
         allowsWorldTravel: false,
         image: WORKSTATION_IMAGE,
         fullImagePlane: true,
@@ -130,7 +138,7 @@ export const caseScenes = {
             x: 50,
             y: 51,
             label: "Central Palm",
-            type: "visible",
+            type: "persistent",
             targetSceneId: "central-palm",
             transition: { type: "warp", surface: "pavement" },
           },
@@ -139,7 +147,7 @@ export const caseScenes = {
             x: 50,
             y: 91,
             label: "Gate",
-            type: "visible",
+            type: "persistent",
             targetSceneId: "gate-close",
             transition: { type: "warp", direction: "backward", surface: "pavement" },
           },
@@ -156,7 +164,7 @@ export const caseScenes = {
             x: 50,
             y: 91,
             label: "Gate",
-            type: "visible",
+            type: "persistent",
             targetSceneId: "inside-gate",
             transition: { type: "warp", direction: "backward", surface: "pavement" },
           },

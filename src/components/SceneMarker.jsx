@@ -1,61 +1,54 @@
 import { useEffect, useRef, useState } from "react";
+import { actionDotKind, actionDotVisible, withinActionRadius } from "../interaction/actionDots";
 
 export default function SceneMarker({ marker, discovered, onDiscover, onActivate }) {
   const markerRef = useRef(null);
-  const [nearby, setNearby] = useState(marker.type !== "proximity" || discovered);
+  const [nearby, setNearby] = useState(false);
+  const [keyboardFocused, setKeyboardFocused] = useState(false);
+  const kind = actionDotKind(marker);
 
   useEffect(() => {
-    if (marker.type !== "proximity" || discovered) {
-      setNearby(true);
-      return;
-    }
-
+    if (kind !== "proximity") return;
     const checkPointer = (event) => {
-      const node = markerRef.current;
-      if (!node) return;
-      const rect = node.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const distance = Math.hypot(event.clientX - cx, event.clientY - cy);
-      setNearby(distance <= (marker.radius ?? 100));
+      const rect = markerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      setKeyboardFocused(false);
+      setNearby(withinActionRadius({ x: event.clientX, y: event.clientY },
+        { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }, marker.radius));
     };
-
+    const clear = () => { setNearby(false); setKeyboardFocused(false); };
+    const leave = (event) => { if (!event.relatedTarget) clear(); };
     window.addEventListener("pointermove", checkPointer, { passive: true });
     window.addEventListener("pointerdown", checkPointer, { passive: true });
-    return () => { window.removeEventListener("pointermove", checkPointer); window.removeEventListener("pointerdown", checkPointer); };
-  }, [marker.id, marker.radius, marker.type, discovered]);
+    window.addEventListener("pointerout", leave, { passive: true });
+    window.addEventListener("blur", clear);
+    return () => {
+      window.removeEventListener("pointermove", checkPointer);
+      window.removeEventListener("pointerdown", checkPointer);
+      window.removeEventListener("pointerout", leave);
+      window.removeEventListener("blur", clear);
+    };
+  }, [kind, marker.id, marker.radius]);
 
-  const visible = marker.type !== "proximity" || discovered || nearby;
-
-  const handleClick = () => {
-    if (!visible) return;
-    if (marker.type === "proximity" && !discovered) onDiscover?.(marker.id);
+  const visible = actionDotVisible(kind, nearby, keyboardFocused);
+  const handleClick = (event) => {
+    const keyboardActivation = event.detail === 0 && event.currentTarget === document.activeElement;
+    if (!visible && !keyboardActivation) return;
+    if (kind === "proximity" && !discovered) onDiscover?.(marker.id);
     onActivate?.(marker);
   };
 
-  const handlePointerDown = (event) => {
-    if (visible || marker.type !== "proximity") return;
-    const rect = markerRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    if (Math.hypot(event.clientX - cx, event.clientY - cy) <= (marker.radius ?? 100)) {
-      setNearby(true);
-    }
-  };
-
-  return (
-    <div
-      ref={markerRef}
-      className={`scene-marker-anchor${visible ? " scene-marker-anchor--visible" : ""}`}
-      style={{ left: `${marker.x}%`, top: `${marker.y}%` }}
-      onPointerDown={handlePointerDown}
-    >
-      <button type="button" className="scene-marker" aria-label={marker.label} tabIndex={0} onFocus={() => setNearby(true)} onBlur={() => { if (!discovered && marker.type === "proximity") setNearby(false); }} onClick={handleClick}>
-        <span className="scene-marker__pulse" aria-hidden="true" />
-        <span className="scene-marker__dot" aria-hidden="true" />
-        <span className="scene-marker__label">{marker.label}</span>
-      </button>
-    </div>
-  );
+  return <div ref={markerRef} data-action-dot={kind}
+    className={`scene-marker-anchor${visible ? " scene-marker-anchor--visible" : ""}`}
+    style={{ left: `${marker.x}%`, top: `${marker.y}%` }}>
+    <button type="button" className="scene-marker" aria-label={marker.label}
+      onFocus={(event) => setKeyboardFocused(event.currentTarget.matches(":focus-visible"))}
+      onBlur={() => setKeyboardFocused(false)}
+      onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") setKeyboardFocused(true); }}
+      onClick={handleClick}>
+      <span className="scene-marker__pulse" aria-hidden="true" />
+      <span className="scene-marker__dot" aria-hidden="true" />
+      <span className="scene-marker__label">{marker.label}</span>
+    </button>
+  </div>;
 }

@@ -34,7 +34,8 @@
 .world-scene__markers {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  /* A real item target wins over the broad edge-turn zone on narrow screens. */
+  z-index: 9;
   pointer-events: none;
 }
 
