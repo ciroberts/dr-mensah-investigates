@@ -93,6 +93,7 @@ export default function App() {
   });
   const [currentScreen, setCurrentScreen] = useState(progress.openingRead ? "investigation" : "brief");
   const [itemInspection, setItemInspection] = useState(null);
+  const sceneImagePlane = useRef(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const [currentLocationId, setCurrentLocationId] = useState(getScene(progress.locationId, progress.sceneId) ? progress.locationId : INITIAL_LOCATION_ID);
   const [currentSceneId, setCurrentSceneId] = useState(() => {
@@ -289,6 +290,7 @@ export default function App() {
           closeLabel: currentLocationId === "investigator-desk" ? "Return to desk" : "Return to investigation",
           report: progress.documents[nextScene.document.id] || nextScene.document,
           unlockLocationId: nextScene.unlockLocationId,
+          approach: nextScene.documentApproach,
         });
         navigationPending.current = false;
         focusTimers.current = [];
@@ -475,6 +477,7 @@ export default function App() {
       <div className={`investigation-world${organizerVisible ? " investigation-world--organizer-open" : ""}`}>
         <InvestigationScene
           scene={scene}
+          imagePlaneRef={sceneImagePlane}
           viewId={currentViewId || scene?.initialViewId || null}
           lookTransition={lookTransition}
           movementTransition={movementTransition}
@@ -534,6 +537,8 @@ export default function App() {
 
       {itemInspection?.kind === "document" && <ReportInspection
         report={itemInspection.report}
+        approach={itemInspection.approach}
+        approachTarget={sceneImagePlane}
         world={itemInspection.source === "scene"}
         closeLabel={itemInspection.closeLabel}
         onCloseStart={() => { if (itemInspection.source === "scene") playEffect(FOCUS_SOUND_OUT, 0.46); }}

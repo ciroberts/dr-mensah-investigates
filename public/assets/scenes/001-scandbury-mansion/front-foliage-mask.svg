@@ -1,1 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 1536 1024"><defs><filter id="soft"><feGaussianBlur stdDeviation="18"/></filter></defs><g fill="white" filter="url(#soft)"><path d="M0 0H540L485 180 395 320 0 470Z"/><path d="M1130 0H1536V510L1275 420 1210 270Z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 1536 1024">
+  <defs><filter id="soft"><feGaussianBlur stdDeviation="15"/></filter></defs>
+  <!-- Reveal the existing clip's vegetation and road shadows; masonry stays still. -->
+  <defs><mask id="ambient" maskUnits="userSpaceOnUse" x="0" y="0" width="1536" height="1024" style="mask-type:luminance"><g filter="url(#soft)">
+    <g fill="white">
+      <path d="M0 0H610L570 220 500 315 440 465 535 495V775H0Z"/>
+      <path d="M1005 0H1536V795H1215L1200 515 1040 465 1040 300 1010 190Z"/>
+      <path d="M465 275Q560 225 655 325L645 440 615 480 575 470 530 400 470 405Z"/>
+      <path d="M970 290Q1100 230 1150 340L1150 475 1080 480 1020 390 960 420Z"/>
+      <path d="M0 825Q360 795 560 815T1100 815L1536 810V1024H0Z"/>
+    </g>
+    <g fill="black">
+      <rect x="52" y="500" width="310" height="265" rx="12"/>
+      <rect x="555" y="390" width="110" height="365" rx="20"/>
+      <rect x="1110" y="390" width="110" height="365" rx="20"/>
+    </g>
+  </g></mask></defs>
+  <rect width="1536" height="1024" fill="white" mask="url(#ambient)"/>
+</svg>

@@ -5,7 +5,7 @@ export const INSPECTION_DURATION_MS = 340;
 
 // Standard examination for readable documents and authored detail photographs.
 // Reverse the SAME animation objects on dismissal, including mid-entry.
-export default function InspectionDialog({ title, closeLabel, motion = true, onCloseStart, onClose, children }) {
+export default function InspectionDialog({ title, closeLabel, motion = true, approach, approachTarget, onCloseStart, onClose, children }) {
   const dialog = useRef(null);
   const content = useRef(null);
   const toolbar = useRef(null);
@@ -13,6 +13,7 @@ export default function InspectionDialog({ title, closeLabel, motion = true, onC
   const animations = useRef([]);
   const closing = useRef(false);
   const alive = useRef(false);
+  const initialApproach = useRef({ approach, approachTarget });
   const [phase, setPhase] = useState("opening");
 
   useLayoutEffect(() => {
@@ -25,17 +26,41 @@ export default function InspectionDialog({ title, closeLabel, motion = true, onC
     node.showModal();
     document.body.style.overflow = "hidden";
     if (motion && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const options = { duration: INSPECTION_DURATION_MS, easing: "cubic-bezier(.3, .05, .25, 1)", fill: "both" };
-      animations.current = [
-        node.animate([{ opacity: 0 }, { opacity: 1 }], options),
-        content.current.animate([
-          { transform: "translateY(12px) scale(.84)", filter: "blur(8px)" },
-          { transform: "translateY(0) scale(1)", filter: "blur(0)" },
-        ], options),
-        ...[toolbar.current, end.current].map((element) => element.animate([
-          { opacity: 0, offset: 0 }, { opacity: 0, offset: .65 }, { opacity: 1, offset: 1 },
-        ], { ...options, easing: "linear" })),
+      const { approach: framing, approachTarget: target } = initialApproach.current;
+      const plane = target?.current;
+      const lead = framing && plane ? 160 : 0;
+      const duration = INSPECTION_DURATION_MS + lead;
+      const hold = lead / duration;
+      const easing = "cubic-bezier(.3, .05, .25, 1)";
+      const options = { duration, easing: "linear", fill: "both" };
+      const reveal = (start, finish) => [
+        { ...start, offset: 0 },
+        ...(lead ? [{ ...start, offset: hold, easing }] : []),
+        { ...finish, offset: 1 },
       ];
+      animations.current = [
+        node.animate(reveal({ opacity: 0, easing }, { opacity: 1 }), options),
+        content.current.animate(reveal(
+          { transform: "translateY(12px) scale(.84)", filter: "blur(8px)", easing },
+          { transform: "translateY(0) scale(1)", filter: "blur(0)" },
+        ), options),
+        ...[toolbar.current, end.current].map((element) => element.animate([
+          { opacity: 0, offset: 0 }, { opacity: 0, offset: hold + (1 - hold) * .65 }, { opacity: 1, offset: 1 },
+        ], options)),
+      ];
+      if (lead) {
+        const original = getComputedStyle(plane).transform;
+        const scale = framing.scale ?? 1.055;
+        const x = plane.clientWidth * (framing.x ?? 50) / 100;
+        const y = plane.clientHeight * (framing.y ?? 50) / 100;
+        const matrix = new DOMMatrix(original === "none" ? undefined : original);
+        matrix.translateSelf(x, y).scaleSelf(scale).translateSelf(-x, -y);
+        animations.current.push(plane.animate([
+          { transform: original, offset: 0, easing: "cubic-bezier(.2, .72, .2, 1)" },
+          { transform: matrix.toString(), offset: hold },
+          { transform: matrix.toString(), offset: 1 },
+        ], options));
+      }
       Promise.all(animations.current.map((animation) => animation.finished.catch(() => {}))).then(() => {
         if (active && !closing.current) setPhase("open");
       });
