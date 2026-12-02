@@ -20,9 +20,9 @@ The desk photograph uses Discovery. The intake document and intercom controls re
 
 Use `InspectionDialog` for readable documents and authored detail photographs. It supplies a native accessible modal, scrolling, focus management, Escape, return controls, reduced-motion handling, and one shared 340ms optical treatment:
 
-1. Play the existing lens-in cue and use the established 95ms lead.
+1. Play the existing lens-in cue and use the established 95ms lead. An optional `documentApproach: { x, y, scale }` on a world document adds a 160ms subtle approach before the 340ms surface reveal. Case 001 uses a 1.055× approach towards the envelope.
 2. Present the detail surface with scale, blur and surrounding opacity animations.
-3. On dismissal, play the existing lens-out cue once and call `reverse()` on those **same animation objects**. Do not invent a separate exit approximation or add another scene zoom after the item disappears.
+3. On dismissal, play the existing lens-out cue once and call `reverse()` on those **same animation objects**. With an authored approach, the surface retracts first and the 160ms camera approach then reverses; both share one 500ms timeline. Without an approach, the original 340ms surface-only treatment remains. Do not invent a separate exit approximation.
 4. Keep the underlying approach scene mounted. Closing restores exactly that view. Early dismissal reverses from the current animation position, rather than jumping to a completed opening first.
 
 The Web Animations API timelines use the existing directional-view easing. Reduced motion skips these animations. Repeated close requests are ignored during reversal. Archive reading in Pear Files is not an in-world approach and remains immediate and silent.
@@ -76,3 +76,9 @@ Both retain their source location underneath. Images are decoded before the cue 
 Run `npm run build`, `npm run lint`, and `node --test tests/*.test.js`.
 
 Browser regression should include desktop and phone sizes, normal and reduced motion, closing during entry, reversing the same animation objects/keyframes, repeated Escape/activation, a separate high-resolution image load, silent archive access, one-time intake registration, and mouse/touch/keyboard behavior both before and after Discovery promotion. Verify restored Discovery IDs stay visible while restored Proximity IDs remain temporary. Also verify that the phone intercom target can be tapped where it overlaps the turn zone.
+
+## Ambient accents
+
+The workstation authors `atmosphere.steam` in source-image percentages: cup centre `x`, rim `y`, and plume `width`/`height`. Three blurred, translucent SVG wisps rise at staggered rates inside the same image plane as the cup. They cannot intercept input, pause during scene movement, and are hidden for reduced motion. They add no network video asset or audio.
+
+Scandbury's existing front motion plate uses `front-foliage-mask.svg` to reveal upper/side foliage, inner palms and road shadows at 0.48 opacity. The sign, gate pillars and central building stay on the sharp still. The SVG produces transparent cut-outs (black protection shapes inside a luminance mask), so CSS alpha masking works correctly. Keep the existing still fallback, reduced-motion suppression and transition pause/resume. Expanding this mask reveals only motion already in the source clip.

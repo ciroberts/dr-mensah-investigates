@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import SceneMarker from "../components/SceneMarker";
 import LookInteractionPoint from "../components/LookInteractionPoint";
 
@@ -27,10 +27,33 @@ function MotionPlate({ plate, paused }) {
       ...(plate.maskImage ? { maskImage: `url("${plate.maskImage}")`, WebkitMaskImage: `url("${plate.maskImage}")`, maskSize: "cover", WebkitMaskSize: "cover", maskPosition: "center", WebkitMaskPosition: "center" } : {}) }} />;
 }
 
+function CoffeeSteam({ steam, paused }) {
+  const id = useId().replaceAll(":", "");
+  return <svg className={`coffee-steam${paused ? " coffee-steam--paused" : ""}`} viewBox="0 0 100 180"
+    style={{ left: `${steam.x - steam.width / 2}%`, top: `${steam.y - steam.height}%`, width: `${steam.width}%`, height: `${steam.height}%` }}
+    aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id={`${id}-fade`} x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stopColor="#f5e9d7" stopOpacity="0" />
+        <stop offset=".18" stopColor="#f5e9d7" stopOpacity=".35" />
+        <stop offset=".55" stopColor="#f5e9d7" stopOpacity=".18" />
+        <stop offset="1" stopColor="#f5e9d7" stopOpacity="0" />
+      </linearGradient>
+      <filter id={`${id}-soft`} x="-100%" y="-30%" width="300%" height="160%"><feGaussianBlur stdDeviation="4" /></filter>
+    </defs>
+    <g fill="none" stroke={`url(#${id}-fade)`} strokeLinecap="round" filter={`url(#${id}-soft)`}>
+      <path className="coffee-steam__wisp" strokeWidth="13" d="M42 180 C26 151 65 132 47 105 S27 66 48 32" />
+      <path className="coffee-steam__wisp coffee-steam__wisp--two" strokeWidth="18" d="M57 180 C77 147 43 126 61 95 S75 53 56 18" />
+      <path className="coffee-steam__wisp coffee-steam__wisp--three" strokeWidth="10" d="M48 180 C62 156 32 126 42 102 S64 68 44 42" />
+    </g>
+  </svg>;
+}
+
 function SceneAtmosphere({ atmosphere, paused }) {
   if (!atmosphere) return null;
   return (
     <div className="scene-atmosphere" aria-hidden="true">
+      {atmosphere.steam && <CoffeeSteam steam={atmosphere.steam} paused={paused} />}
       {atmosphere.motionPlate && <MotionPlate key={atmosphere.motionPlate.src} plate={atmosphere.motionPlate} paused={paused} />}
       {atmosphere.foliage?.map((layer) => (
         <img key={layer.id} className={`scene-atmosphere__foliage ${layer.className || ""}`} src={layer.image} alt="" draggable="false" />
@@ -68,6 +91,7 @@ function SceneDetail({ detail, image }) {
 
 export default function InvestigationScene({
   scene,
+  imagePlaneRef,
   viewId,
   lookTransition,
   movementTransition,
@@ -131,7 +155,7 @@ export default function InvestigationScene({
       "--motion-origin-y": `${movementTransition?.originY ?? 54}%`,
     }}>
       {image ? (
-        <div className="world-scene__image-wrap" style={focusStyle}>
+        <div ref={imagePlaneRef} className="world-scene__image-wrap" style={focusStyle}>
           <img className="world-scene__image world-scene__image--current" src={image} alt={alt} draggable="false" onLoad={(event) => setImageSize({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} />
           <SceneDetail detail={scene.detailPatch} image={image} />
           {incomingView?.image && (

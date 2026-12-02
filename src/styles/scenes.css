@@ -1211,3 +1211,17 @@
 @media (prefers-reduced-motion: reduce) {
   .world-scene__detail { transition: none; }
 }
+
+/* Soft translucent plumes, registered to the cup in the source image plane. */
+.coffee-steam { position: absolute; overflow: visible; pointer-events: none; }
+.coffee-steam__wisp { transform-origin: 50px 180px; animation: coffee-steam-rise 5.8s ease-in-out infinite; }
+.coffee-steam__wisp--two { animation-duration: 7.3s; animation-delay: -3.6s; }
+.coffee-steam__wisp--three { animation-duration: 6.5s; animation-delay: -1.9s; }
+.coffee-steam--paused .coffee-steam__wisp { animation-play-state: paused; }
+@keyframes coffee-steam-rise {
+  0% { opacity: 0; transform: translate(-2px, 10px) scale(.8, .8); }
+  30% { opacity: .55; }
+  65% { opacity: .35; }
+  100% { opacity: 0; transform: translate(7px, -20px) scale(1.25, 1.12); }
+}
+@media (prefers-reduced-motion: reduce) { .coffee-steam { display: none; } }

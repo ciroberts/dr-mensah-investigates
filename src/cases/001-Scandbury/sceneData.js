@@ -4,6 +4,7 @@ export const INITIAL_LOCATION_ID = "investigator-desk";
 export const INITIAL_SCENE_ID = "desk-main";
 
 // Keep the desk and both optical inspections on the same artwork.
+const WORKSTATION_ATMOSPHERE = { steam: { x: 16.2, y: 37.2, width: 6.5, height: 18 } };
 const WORKSTATION_IMAGE = "/assets/scenes/001-investigator-desk/desk-case-neutral.png";
 
 export const caseScenes = {
@@ -16,6 +17,7 @@ export const caseScenes = {
         id: "desk-main",
         allowsWorldTravel: true,
         image: WORKSTATION_IMAGE,
+        atmosphere: WORKSTATION_ATMOSPHERE,
         fullImagePlane: true,
         alt: "Mensah Investigations investigator workstation",
         markers: [
@@ -43,9 +45,11 @@ export const caseScenes = {
         id: "case-package",
         inspection: "document",
         document: scandburyIntakeReport,
+        documentApproach: { x: 54, y: 40, scale: 1.055 },
         unlockLocationId: "scandbury-mansion",
         allowsWorldTravel: false,
         image: WORKSTATION_IMAGE,
+        atmosphere: WORKSTATION_ATMOSPHERE,
         fullImagePlane: true,
         alt: "The original Case Intake Report emerging from its Mensah Investigations envelope",
         focus: { x: 54, y: 40, scale: 1.85, centerOnImage: true },
@@ -61,6 +65,7 @@ export const caseScenes = {
         detailCaption: "Mensah Investigations — opening the office",
         allowsWorldTravel: false,
         image: WORKSTATION_IMAGE,
+        atmosphere: WORKSTATION_ATMOSPHERE,
         fullImagePlane: true,
         alt: "Dr. Kofi Mensah and Amara Okoye inside the newly established Mensah Investigations office",
         focus: { x: 35, y: 24, scale: 2.25, centerOnImage: true },
@@ -93,7 +98,7 @@ export const caseScenes = {
             atmosphere: {
               motionPlate: {
                 src: "/assets/scenes/001-scandbury-mansion/scandbury-front-motion.mp4",
-                opacity: 0.34,
+                opacity: 0.48,
                 maskImage: "/assets/scenes/001-scandbury-mansion/front-foliage-mask.svg",
               },
             },
