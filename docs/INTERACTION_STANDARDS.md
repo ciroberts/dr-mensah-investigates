@@ -1,13 +1,20 @@
 # Inspection and action-dot standards
 
-## Two independent action-dot types
+## Three action-dot types
 
-- **Persistent action dot**: `type: "persistent"`. Always visible while its scene is interactive. Use for authored navigation or actions that should remain apparent.
-- **Proximity action dot**: `type: "proximity"`. Visible only while the pointer is within its authored `radius` (CSS pixels; default 100), or when revealed by keyboard focus. It hides when the pointer moves out, focus leaves, or the window loses focus. On touch, tapping within the radius reveals it; a tap elsewhere hides it.
+- **Persistent Action Dot**: `type: "persistent"`. Always visible while its scene is interactive.
+- **Proximity Action Dot**: `type: "proximity"`. Visible while the pointer is within its authored `radius` (CSS pixels; default 100), or while it has keyboard focus. It remains temporary after activation and never promotes because of saved discovery progress.
+- **Discovery Action Dot**: `type: "discovery"`. Initially behaves like a proximity dot. First activation records its stable discovery ID; from then on it behaves as a Persistent Action Dot, including after returning to the scene or reloading saved progress. An authored discovery event can also mark an object found.
 
-Discovery and visibility are separate. Activating a proximity dot can still record its stable ID in saved investigation progress, but discovery never converts it to a persistent dot. This also applies to discovery IDs restored from older saves. The old `type: "visible"` spelling is supported as a persistent-dot alias; new content should use the standard names.
+Before discovery, pointer departure, keyboard-focus departure, an outside touch, or losing window focus hides the dot. Keyboard input takes over from stale mouse hover, so tabbing away hides an undiscovered dot even if the last pointer position was nearby. On touch, tapping within the radius reveals it and a tap elsewhere hides it. Discovery promotion is the deliberate exception: a found stairwell or examined object stays apparent thereafter.
 
-The photograph, intake document, roadside intercom and intercom call button are proximity dots. Actual item hit targets take priority over overlapping broad directional edge zones on narrow screens; other parts of the edge still reveal the turn control.
+Discovery visibility uses the existing `discoveredMarkers` save IDs; no save migration or progress reset is needed. A restored Discovery ID promotes that dot, while a restored Proximity ID does not. The old `type: "visible"` spelling remains a Persistent alias. The DOM exposes both authored category (`data-action-dot`) and effective behavior (`data-action-dot-state`). The category does not invent case facts, dialogue or location unlocks; those remain authored case behavior.
+
+The desk photograph uses Discovery. The intake document and intercom controls remain Proximity. Authored travel actions use Persistent. A future hidden stairwell can use Discovery without changing the renderer. Actual item hit targets take priority over overlapping broad directional edge zones on narrow screens.
+
+```js
+{ id: 'office-photo', type: 'discovery', radius: 100, targetSceneId: 'office-photo' }
+```
 
 ## Standard item examination
 
@@ -59,4 +66,4 @@ Both retain their source location underneath. Images are decoded before the cue 
 
 Run `npm run build`, `npm run lint`, and `node --test tests/*.test.js`.
 
-Browser regression should include desktop and phone sizes, normal and reduced motion, closing during entry, reversing the same animation objects/keyframes, repeated Escape/activation, a separate high-resolution image load, silent archive access, one-time intake registration, and mouse/touch/keyboard dot behavior with old discovery IDs preloaded. Also verify that the phone intercom target can be tapped where it overlaps the turn zone.
+Browser regression should include desktop and phone sizes, normal and reduced motion, closing during entry, reversing the same animation objects/keyframes, repeated Escape/activation, a separate high-resolution image load, silent archive access, one-time intake registration, and mouse/touch/keyboard behavior both before and after Discovery promotion. Verify restored Discovery IDs stay visible while restored Proximity IDs remain temporary. Also verify that the phone intercom target can be tapped where it overlaps the turn zone.
