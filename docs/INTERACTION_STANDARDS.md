@@ -16,7 +16,7 @@ The desk photograph uses Discovery. The intake document and intercom controls re
 { id: 'office-photo', type: 'discovery', radius: 100, targetSceneId: 'office-photo' }
 ```
 
-## Standard item examination
+## Flat item examination
 
 Use `InspectionDialog` for readable documents and authored detail photographs. It supplies a native accessible modal, scrolling, focus management, Escape, return controls, reduced-motion handling, and one shared 340ms optical treatment:
 
@@ -27,7 +27,15 @@ Use `InspectionDialog` for readable documents and authored detail photographs. I
 
 The Web Animations API timelines use the existing directional-view easing. Reduced motion skips these animations. Repeated close requests are ignored during reversal. Archive reading in Pear Files is not an in-world approach and remains immediate and silent.
 
-World close-ups such as the intercom retain their existing scene-navigation inspection and Back history. They are distinct from portable/readable item examinations.
+## Scene close-up examination
+
+Use `inspection: "scene-closeup"` with the same base `image`, `fullImagePlane: true` and `focus: { x, y, scale, centerOnImage: true }` for an optical approach that preserves the scene perspective. The desk photograph uses this mode. The 520ms lens zoom and its sound lead remain; Back reverses the camera transform using a fixed origin, preserving the source framing.
+
+An optional `detailPatch: { src, x, y, width, height }` supplies sharper artwork registered in percentages of the **original source image**, not the viewport. The desk patch covers x=12%, y=0%, width=48%, height=48%. It is decoded before approaching, then blends in after the camera settles. It remains mounted while fading away on return; failed loads fall back to the base artwork. Reduced motion skips the camera and blend animation. Do not use the detail image's natural dimensions to calculate the source camera.
+
+The current generated detail plate preserves the angle and composition, with small reconstructed detail differences rather than exact pixel identity. For future authored close-ups, prefer a matching high-resolution render from the same camera where available.
+
+The intercom retains its existing separate-plate inspection and Back history. Flat items and scene close-ups remain separate choices: search a desk in scene perspective, then present a found scrap flat for reading.
 
 ## Authoring new inspectable items
 
@@ -45,9 +53,10 @@ A marker targets a scene definition by `targetSceneId` as before. A detail targe
 }
 
 // Photograph target: use an actual high-resolution detail asset, not a crop
-// enlarged from the scene. The existing desk portrait is 1536 × 1024.
+// enlarged from the scene. This is the flat loose-photo mode; the framed desk
+// photograph instead uses scene-closeup as described above.
 {
-  id: 'office-photo',
+  id: 'loose-photo',
   inspection: 'photograph',
   detailImage: '/assets/photos/mensah-amara-office-opening.png',
   detailAlt: 'Dr. Kofi Mensah and Amara Okoye at the office',

@@ -54,7 +54,8 @@ export const caseScenes = {
       },
       "office-photo": {
         id: "office-photo",
-        inspection: "photograph",
+        inspection: "scene-closeup",
+        detailPatch: { src: "/assets/scenes/001-investigator-desk/office-photo-closeup.png", x: 12, y: 0, width: 48, height: 48 },
         detailImage: "/assets/photos/mensah-amara-office-opening.png",
         detailAlt: "Dr. Kofi Mensah and Amara Okoye at the Mensah Investigations office",
         detailCaption: "Mensah Investigations — opening the office",
@@ -62,7 +63,7 @@ export const caseScenes = {
         image: WORKSTATION_IMAGE,
         fullImagePlane: true,
         alt: "Dr. Kofi Mensah and Amara Okoye inside the newly established Mensah Investigations office",
-        focus: { x: 35, y: 22, scale: 2.25, centerOnImage: true },
+        focus: { x: 35, y: 24, scale: 2.25, centerOnImage: true },
         markers: [
         ],
       },

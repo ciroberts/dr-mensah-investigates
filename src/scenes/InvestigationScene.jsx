@@ -44,6 +44,28 @@ function SceneAtmosphere({ atmosphere, paused }) {
   );
 }
 
+// Detail plates use percentages of the original image, never viewport coordinates.
+// Keep the plate mounted during the reverse camera movement to avoid a texture pop.
+function SceneDetail({ detail, image }) {
+  const [held, setHeld] = useState(null);
+  const [settled, setSettled] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    setSettled(false);
+    let timer;
+    if (detail) {
+      setHeld({ ...detail, image });
+      setLoaded(false);
+      timer = setTimeout(() => setSettled(true), window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? 0 : 520);
+    } else timer = setTimeout(() => setHeld(null), 520);
+    return () => clearTimeout(timer);
+  }, [detail, image]);
+  if (!held || held.image !== image) return null;
+  return <img className="world-scene__detail" src={held.src} alt="" aria-hidden="true" draggable="false"
+    onLoad={() => setLoaded(true)} onError={() => setLoaded(false)}
+    style={{ left: `${held.x}%`, top: `${held.y}%`, width: `${held.width}%`, height: `${held.height}%`, opacity: detail && settled && loaded ? 1 : 0 }} />;
+}
+
 export default function InvestigationScene({
   scene,
   viewId,
@@ -82,27 +104,18 @@ export default function InvestigationScene({
   // Atmosphere authored on the base scene currently belongs to the canonical front view.
   const atmosphere = view?.atmosphere ?? ((scene.views && view?.id !== scene.initialViewId) ? null : scene.atmosphere);
 
-  // Desk inspections may centre an image-authored subject after cover cropping.
-  // Keep the existing optical transition; only its framing changes.
-  const focusPoint = scene.focus?.centerOnImage ? {
-    x: (viewport.width - imageSize.width * coverScale) / 2 + scene.focus.x / 100 * imageSize.width * coverScale,
-    y: (viewport.height - imageSize.height * coverScale) / 2 + scene.focus.y / 100 * imageSize.height * coverScale,
-  } : null;
-  const focusStyle = scene.focus || scene.fullImagePlane ? {
-    ...(scene.fullImagePlane ? {
-      width: imageSize.width * coverScale,
-      height: imageSize.height * coverScale,
-      left: (viewport.width - imageSize.width * coverScale) / 2,
-      top: (viewport.height - imageSize.height * coverScale) / 2,
-      right: "auto", bottom: "auto",
-    } : {}),
-    "--scene-scale": scene.focus?.scale ?? 1,
-    "--scene-origin-x": `${scene.focus?.x ?? 50}%`,
-    "--scene-origin-y": `${scene.focus?.y ?? 50}%`,
-    ...(focusPoint ? {
-      transformOrigin: scene.fullImagePlane ? `${scene.focus.x}% ${scene.focus.y}%` : `${focusPoint.x}px ${focusPoint.y}px`,
-      transform: `translate(${viewport.width / 2 - focusPoint.x}px, ${viewport.height / 2 - focusPoint.y}px) scale(${scene.focus.scale})`,
-    } : {}),
+  // A fixed origin makes the outward lens movement exactly reverse the approach.
+  const renderedWidth = imageSize.width * coverScale;
+  const renderedHeight = imageSize.height * coverScale;
+  const left = (viewport.width - renderedWidth) / 2;
+  const top = (viewport.height - renderedHeight) / 2;
+  const scale = scene.focus?.scale ?? 1;
+  const focusStyle = scene.fullImagePlane ? {
+    width: renderedWidth, height: renderedHeight, left, top, right: "auto", bottom: "auto",
+    transformOrigin: "0 0",
+    transform: scene.focus?.centerOnImage
+      ? `translate(${viewport.width / 2 - left - scale * scene.focus.x / 100 * renderedWidth}px, ${viewport.height / 2 - top - scale * scene.focus.y / 100 * renderedHeight}px) scale(${scale})`
+      : "translate(0px, 0px) scale(1)",
   } : undefined;
 
   const turnDirection = lookTransition?.direction || lookTransition;
@@ -120,6 +133,7 @@ export default function InvestigationScene({
       {image ? (
         <div className="world-scene__image-wrap" style={focusStyle}>
           <img className="world-scene__image world-scene__image--current" src={image} alt={alt} draggable="false" onLoad={(event) => setImageSize({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} />
+          <SceneDetail detail={scene.detailPatch} image={image} />
           {incomingView?.image && (
             <img
               className="world-scene__image world-scene__image--incoming"

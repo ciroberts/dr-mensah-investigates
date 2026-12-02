@@ -297,7 +297,12 @@ export default function App() {
     }
 
     // Close inspection stays immediate, with one precise mechanical cue in each direction.
-    if (currentLocationId === "investigator-desk" && Boolean(nextScene.focus || currentScene?.focus)) {
+    if ((nextScene.fullImagePlane || currentScene?.fullImagePlane) && Boolean(nextScene.focus || currentScene?.focus)) {
+      navigationPending.current = true;
+      if (nextScene.detailPatch?.src) {
+        // A missing detail plate still permits the original optical inspection.
+        try { await prepareSceneImage(nextScene.detailPatch.src); } catch { /* base artwork remains available */ }
+      }
       // Sound starts on activation; visuals follow just behind it so the
       // mechanical cue leads the lens movement rather than chasing it.
       playEffect(nextScene.focus ? FOCUS_SOUND_IN : FOCUS_SOUND_OUT, nextScene.focus ? 0.52 : 0.46);
