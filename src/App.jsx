@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import PhotoInspection from "./components/inspection/PhotoInspection";
 import ReportInspection from "./components/documents/ReportInspection";
-import { scandburyIntakeReport } from "./cases/001-Scandbury/intakeReport";
 import { emptyProgress, readProgress, registerIntake, saveProgress } from "./state/caseProgress";
 import CaseBriefScreen from "./screens/CaseBriefScreen";
 import OrganizerScreen from "./screens/OrganizerScreen";
@@ -92,7 +92,7 @@ export default function App() {
     try { return readProgress(window.localStorage); } catch { return emptyProgress(); }
   });
   const [currentScreen, setCurrentScreen] = useState(progress.openingRead ? "investigation" : "brief");
-  const [reportInspection, setReportInspection] = useState(null);
+  const [itemInspection, setItemInspection] = useState(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const [currentLocationId, setCurrentLocationId] = useState(getScene(progress.locationId, progress.sceneId) ? progress.locationId : INITIAL_LOCATION_ID);
   const [currentSceneId, setCurrentSceneId] = useState(() => {
@@ -174,7 +174,7 @@ export default function App() {
   };
 
   const openOrganizer = () => {
-    if (transition !== "idle" || organizerOpen || travelActive || navigationPending.current || movementTransition || lookTransition) return;
+    if (itemInspection || transition !== "idle" || organizerOpen || travelActive || navigationPending.current || movementTransition || lookTransition) return;
     setTransition("opening");
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
@@ -185,7 +185,7 @@ export default function App() {
 
   const handleTravel = (locationId, arrivalPoint) => {
     const destination = getLocation(locationId);
-    if (!destination || travelActive || navigationPending.current || movementTransition || lookTransition || !progress.discoveredLocationIds.includes(locationId)) return;
+    if (itemInspection || !destination || travelActive || navigationPending.current || movementTransition || lookTransition || !progress.discoveredLocationIds.includes(locationId)) return;
 
     const destinationSceneId = arrivalPoint?.sceneId || destination.initialSceneId;
     const destinationScene = getScene(destination.id, destinationSceneId);
@@ -238,7 +238,7 @@ export default function App() {
   };
 
   const activateSceneMarker = async (marker) => {
-    if (navigationPending.current || movementTransition || lookTransition || travelActive) return;
+    if (itemInspection || navigationPending.current || movementTransition || lookTransition || travelActive) return;
     if (marker.id === "scandbury-intercom") {
       setNavigationMessage("Call button pressed. Intercom dialogue is not connected yet.");
       return;
@@ -260,6 +260,42 @@ export default function App() {
     const currentScene = getScene(currentLocationId, currentSceneId);
     if (!nextScene) return;
 
+    // Readable items use a shared detail surface. Keep the approach scene intact
+    // underneath; closing reverses the surface itself, without a second zoom.
+    if (["document", "photograph"].includes(nextScene.inspection) && !marker.returning) {
+      if (nextScene.inspection === "document" && !nextScene.document) {
+        setNavigationMessage("This document is not yet available.");
+        return;
+      }
+      if (nextScene.inspection === "photograph" && !nextScene.detailImage) {
+        setNavigationMessage("This photograph is not yet available.");
+        return;
+      }
+      navigationPending.current = true;
+      if (nextScene.inspection === "photograph") {
+        setNavigationMessage("Loading photograph…");
+        try { await prepareSceneImage(nextScene.detailImage); }
+        catch { navigationPending.current = false; setNavigationMessage("Could not load this photograph. Please try again."); return; }
+        setNavigationMessage("");
+      }
+      playEffect(FOCUS_SOUND_IN, 0.52);
+      focusTimers.current.push(setTimeout(() => {
+        setItemInspection(nextScene.inspection === "photograph" ? {
+          kind: "photograph", source: "scene",
+          closeLabel: currentLocationId === "investigator-desk" ? "Return to desk" : "Return to investigation",
+          photo: { src: nextScene.detailImage, alt: nextScene.detailAlt, caption: nextScene.detailCaption },
+        } : {
+          kind: "document", source: "scene",
+          closeLabel: currentLocationId === "investigator-desk" ? "Return to desk" : "Return to investigation",
+          report: progress.documents[nextScene.document.id] || nextScene.document,
+          unlockLocationId: nextScene.unlockLocationId,
+        });
+        navigationPending.current = false;
+        focusTimers.current = [];
+      }, FOCUS_AUDIO_LEAD_MS));
+      return;
+    }
+
     // Close inspection stays immediate, with one precise mechanical cue in each direction.
     if (currentLocationId === "investigator-desk" && Boolean(nextScene.focus || currentScene?.focus)) {
       // Sound starts on activation; visuals follow just behind it so the
@@ -271,13 +307,6 @@ export default function App() {
         navigationPending.current = false;
         setCurrentSceneId(marker.targetSceneId);
         setCurrentViewId(marker.targetViewId ?? nextScene.initialViewId ?? null);
-        // A readable document joins the optical movement immediately. Physical
-        // objects keep the existing scene-only zoom; both share the lens cue.
-        if (nextScene.inspection === "document" && !marker.returning) {
-          setReportInspection({
-            source: "desk", report: progress.documents[scandburyIntakeReport.id] || scandburyIntakeReport,
-          });
-        }
         focusTimers.current = [];
       }, FOCUS_AUDIO_LEAD_MS));
       return;
@@ -372,7 +401,7 @@ export default function App() {
   };
 
   const handleLook = async (direction, targetViewId) => {
-    if (navigationPending.current || reportInspection || !targetViewId || movementTransition || lookTransition || travelActive || organizerVisible) return;
+    if (navigationPending.current || itemInspection || !targetViewId || movementTransition || lookTransition || travelActive || organizerVisible) return;
     const currentScene = getScene(currentLocationId, currentSceneId);
     if (!currentScene?.views?.[targetViewId]) return;
 
@@ -465,7 +494,7 @@ export default function App() {
           onUnreadChange={setOrganizerUnread}
           documents={Object.values(progress.documents)}
           discoveredLocationIds={progress.discoveredLocationIds}
-          onInspectDocument={(report) => setReportInspection({ source: "organizer", report })}
+          onInspectDocument={(report) => setItemInspection({ kind: "document", source: "organizer", report })}
         />
       </div>
 
@@ -498,17 +527,23 @@ export default function App() {
 
 
 
-      {reportInspection && <ReportInspection
-        report={reportInspection.report}
-        fromDesk={reportInspection.source === "desk"}
+      {itemInspection?.kind === "document" && <ReportInspection
+        report={itemInspection.report}
+        world={itemInspection.source === "scene"}
+        closeLabel={itemInspection.closeLabel}
+        onCloseStart={() => { if (itemInspection.source === "scene") playEffect(FOCUS_SOUND_OUT, 0.46); }}
         onClose={() => {
-          const fromDesk = reportInspection.source === "desk";
-          setReportInspection(null);
-          if (fromDesk) {
-            setProgress((current) => registerIntake(current, scandburyIntakeReport, "scandbury-mansion"));
-            activateSceneMarker({ action: "inspection-back" });
+          if (itemInspection.unlockLocationId) {
+            setProgress((current) => registerIntake(current, itemInspection.report, itemInspection.unlockLocationId));
           }
+          setItemInspection(null);
         }}
+      />}
+      {itemInspection?.kind === "photograph" && <PhotoInspection
+        photo={itemInspection.photo}
+        closeLabel={itemInspection.closeLabel}
+        onCloseStart={() => playEffect(FOCUS_SOUND_OUT, 0.46)}
+        onClose={() => setItemInspection(null)}
       />}
       {saveFailed && <p className="progress-save-notice" role="status">Local saving is unavailable. Case records remain available for this session, but may not survive a reload.</p>}
       {navigationMessage && <div className="transition-status" role="status">{navigationMessage}</div>}

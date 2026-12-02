@@ -1,4 +1,4 @@
-import brief from "./brief";
+import brief from "./brief.js";
 
 // Original assignment record. Only established briefing and collaboration facts.
 export const scandburyIntakeReport = {

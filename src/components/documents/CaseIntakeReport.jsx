@@ -1,3 +1,4 @@
+import FirmMark from "../branding/FirmMark";
 import OfficialSeal from "./OfficialSeal";
 import "../../styles/intake-report.css";
 
@@ -21,7 +22,7 @@ export default function CaseIntakeReport({ report }) {
   return (
     <article className="intake-paper">
       <header className="intake-letterhead">
-        <span className="intake-monogram" aria-hidden="true">M<span>I</span></span>
+        <FirmMark />
         <p>MENSAH INVESTIGATIONS</p>
         <div className="intake-letterhead__rule"><span>Private Investigative &amp; Advisory Services</span></div>
       </header>
