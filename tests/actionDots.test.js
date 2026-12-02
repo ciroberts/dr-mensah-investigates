@@ -25,3 +25,23 @@ test('keyboard focus reveals a proximity dot and blurring it hides it again', ()
   assert.equal(actionDotVisible('proximity', false, true), true);
   assert.equal(actionDotVisible('proximity', false, false), false);
 });
+
+
+test('discovery dots promote to persistent after activation and restored discovery', () => {
+  const kind = actionDotKind({ type: 'discovery' });
+  assert.equal(kind, 'discovery');
+  assert.equal(actionDotVisible(kind, false, false, false), false);
+  assert.equal(actionDotVisible(kind, true, false, false), true);
+  assert.equal(actionDotVisible(kind, false, true, false), true);
+  assert.equal(actionDotVisible(kind, false, false, true), true);
+  assert.equal(actionDotVisible('proximity', false, false, true), false);
+});
+
+test('undiscovered discovery and proximity dots share temporary visibility, with distinct categories', () => {
+  assert.notEqual(actionDotKind({ type: 'discovery' }), actionDotKind({ type: 'proximity' }));
+  for (const nearby of [false, true]) {
+    for (const keyboard of [false, true]) {
+      assert.equal(actionDotVisible('discovery', nearby, keyboard), actionDotVisible('proximity', nearby, keyboard));
+    }
+  }
+});

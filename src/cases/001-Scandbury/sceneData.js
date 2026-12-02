@@ -4,7 +4,7 @@ export const INITIAL_LOCATION_ID = "investigator-desk";
 export const INITIAL_SCENE_ID = "desk-main";
 
 // Keep the desk and both optical inspections on the same artwork.
-const WORKSTATION_IMAGE = "/assets/scenes/001-investigator-desk/desk-intake-office-v3.png";
+const WORKSTATION_IMAGE = "/assets/scenes/001-investigator-desk/desk-case-neutral.png";
 
 export const caseScenes = {
   "investigator-desk": {
@@ -33,7 +33,7 @@ export const caseScenes = {
             x: 35,
             y: 22,
             label: "Examine Photograph",
-            type: "proximity",
+            type: "discovery",
             radius: 100,
             targetSceneId: "office-photo",
           },
