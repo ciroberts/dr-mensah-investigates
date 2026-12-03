@@ -82,3 +82,9 @@ Browser regression should include desktop and phone sizes, normal and reduced mo
 The workstation authors `atmosphere.steam` in source-image percentages: cup centre `x`, rim `y`, and plume `width`/`height`. Three blurred, translucent SVG wisps rise at staggered rates inside the same image plane as the cup. They cannot intercept input, pause during scene movement, and are hidden for reduced motion. They add no network video asset or audio.
 
 Scandbury's existing front motion plate uses `front-foliage-mask.svg` to reveal upper/side foliage, inner palms and road shadows at 0.48 opacity. The sign, gate pillars and central building stay on the sharp still. The SVG produces transparent cut-outs (black protection shapes inside a luminance mask), so CSS alpha masking works correctly. Keep the existing still fallback, reduced-motion suppression and transition pause/resume. Expanding this mask reveals only motion already in the source clip.
+
+## Scandbury shared panorama trial
+
+Closed-gate front/left/right now use lossless overlapping crops of `panorama/master.png`. Crop settings and source SHA-256 are recorded in `panorama/crops.json`; regenerate with `python scripts/build_scandbury_panorama.py`, verify without edits with `--check` (Pillow required). Keep all windows at the same height/scale to preserve the wall, pavement and roadside continuity. Existing directional movement remains unchanged; the side windows deliberately have no perspective correction.
+
+The older front motion plate/mask described above is retained but inactive on these new crops because it belongs to different artwork. Restore visual animation only with a matching clip; ambient audio continues independently. The legacy open-gate artwork is still authored separately and must not be mistaken for a panorama-derived open-gate variant. Stable view/marker IDs preserve saved progress when artwork or hotspot coordinates change.
