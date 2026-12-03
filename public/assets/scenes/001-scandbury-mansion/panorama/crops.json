@@ -1,0 +1,50 @@
+{
+  "source": "master.png",
+  "sha256": "67612f92f5a0447ebefa9cbe21308dabadf7db2f735aea778949f54a86b073f8",
+  "sourceSize": [
+    2172,
+    724
+  ],
+  "perspective": "unchanged",
+  "crops": {
+    "left": {
+      "file": "left.webp",
+      "box": [
+        0,
+        2,
+        1280,
+        722
+      ],
+      "size": [
+        1280,
+        720
+      ]
+    },
+    "front": {
+      "file": "front.webp",
+      "box": [
+        426,
+        2,
+        1706,
+        722
+      ],
+      "size": [
+        1280,
+        720
+      ]
+    },
+    "right": {
+      "file": "right.webp",
+      "box": [
+        892,
+        2,
+        2172,
+        722
+      ],
+      "size": [
+        1280,
+        720
+      ]
+    }
+  }
+}
