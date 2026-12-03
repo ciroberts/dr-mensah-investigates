@@ -5,6 +5,7 @@ export const INITIAL_SCENE_ID = "desk-main";
 
 // Keep the desk and both optical inspections on the same artwork.
 const WORKSTATION_ATMOSPHERE = { steam: { x: 16.2, y: 37.2, width: 6.5, height: 18 } };
+const PERSPECTIVE_IMAGES = "/assets/scenes/001-scandbury-mansion/perspective";
 const PANORAMA_IMAGES = "/assets/scenes/001-scandbury-mansion/panorama";
 const WORKSTATION_IMAGE = "/assets/scenes/001-investigator-desk/desk-case-neutral.png";
 
@@ -104,15 +105,15 @@ export const caseScenes = {
           },
           left: {
             id: "left",
-            image: `${PANORAMA_IMAGES}/left.webp`,
-            alt: "The road and western boundary of Scandbury Mansion viewed from the same roadside position",
+            image: `${PERSPECTIVE_IMAGES}/left.webp`,
+            alt: "Looking left from the roadside towards Scandbury’s western boundary, neighbouring villa and inland junction",
             look: { right: "front" },
             markers: [],
           },
           right: {
             id: "right",
-            image: `${PANORAMA_IMAGES}/right.webp`,
-            alt: "The road and eastern boundary of Scandbury Mansion from the roadside",
+            image: `${PERSPECTIVE_IMAGES}/right.webp`,
+            alt: "Looking right from the roadside towards Scandbury’s eastern boundary, neighbouring property and coast",
             look: { left: "front" },
           },
           "front-open": {
