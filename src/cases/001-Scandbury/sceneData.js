@@ -105,14 +105,14 @@ export const caseScenes = {
           },
           left: {
             id: "left",
-            image: `${PERSPECTIVE_IMAGES}/left.webp`,
-            alt: "Looking left from the roadside towards Scandbury’s western boundary, neighbouring villa and inland junction",
+            image: `${PERSPECTIVE_IMAGES}/left-driveway.webp`,
+            alt: "Looking left from the roadside towards Scandbury’s western boundary, neighbouring villa and private driveway",
             look: { right: "front" },
             markers: [],
           },
           right: {
             id: "right",
-            image: `${PERSPECTIVE_IMAGES}/right.webp`,
+            image: `${PERSPECTIVE_IMAGES}/right-foliage.webp`,
             alt: "Looking right from the roadside towards Scandbury’s eastern boundary, neighbouring property and coast",
             look: { left: "front" },
           },
