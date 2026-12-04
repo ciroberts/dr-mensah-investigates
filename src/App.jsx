@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import ConversationDialog from "./components/dialogue/ConversationDialog";
+import { intercomDialogue } from "./cases/001-Scandbury/intercomDialogue.js";
+import { beginConversation, advanceConversation, completeConversation, validConversation } from "./dialogue/conversationProgress.js";
 import PhotoInspection from "./components/inspection/PhotoInspection";
 import ReportInspection from "./components/documents/ReportInspection";
 import { emptyProgress, readProgress, registerIntake, saveProgress } from "./state/caseProgress";
@@ -88,22 +91,26 @@ export default function App() {
   const inspectionHistory = useRef([]);
   const [canInspectBack, setCanInspectBack] = useState(false);
   const [navigationMessage, setNavigationMessage] = useState("");
+  const [finishingConversation, setFinishingConversation] = useState(false);
+  const [dialogueNotice, setDialogueNotice] = useState("");
   const [progress, setProgress] = useState(() => {
     try { return readProgress(window.localStorage); } catch { return emptyProgress(); }
   });
+  const conversation = validConversation(progress.activeConversation, intercomDialogue) ? progress.activeConversation : null;
   const [currentScreen, setCurrentScreen] = useState(progress.openingRead ? "investigation" : "brief");
   const [itemInspection, setItemInspection] = useState(null);
   const sceneImagePlane = useRef(null);
   const [saveFailed, setSaveFailed] = useState(false);
-  const [currentLocationId, setCurrentLocationId] = useState(getScene(progress.locationId, progress.sceneId) ? progress.locationId : INITIAL_LOCATION_ID);
+  const [currentLocationId, setCurrentLocationId] = useState(conversation ? "scandbury-mansion" : getScene(progress.locationId, progress.sceneId) ? progress.locationId : INITIAL_LOCATION_ID);
   const [currentSceneId, setCurrentSceneId] = useState(() => {
+    if (conversation) return "gate-close";
     const savedScene = getScene(progress.locationId, progress.sceneId);
     if (!savedScene) return INITIAL_SCENE_ID;
     // Inspection Back history is transient. Resume at the location's main view
     // rather than strand a saved inspection without its return destination.
     return savedScene.allowsWorldTravel ? savedScene.id : getLocation(progress.locationId).initialSceneId;
   });
-  const [currentViewId, setCurrentViewId] = useState(progress.viewId || null);
+  const [currentViewId, setCurrentViewId] = useState(progress.locationId === "scandbury-mansion" && progress.flags?.scandburyEntryGranted && (!progress.viewId || progress.viewId === "front") ? "front-open" : progress.viewId || null);
   const [lookTransition, setLookTransition] = useState(null);
   const [movementTransition, setMovementTransition] = useState(null);
   const [discoveredMarkers, setDiscoveredMarkers] = useState(() => new Set(Array.isArray(progress.discoveredMarkers) ? progress.discoveredMarkers : []));
@@ -175,7 +182,7 @@ export default function App() {
   };
 
   const openOrganizer = () => {
-    if (itemInspection || transition !== "idle" || organizerOpen || travelActive || navigationPending.current || movementTransition || lookTransition) return;
+    if (conversation || itemInspection || transition !== "idle" || organizerOpen || travelActive || navigationPending.current || movementTransition || lookTransition) return;
     setTransition("opening");
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
@@ -186,7 +193,7 @@ export default function App() {
 
   const handleTravel = (locationId, arrivalPoint) => {
     const destination = getLocation(locationId);
-    if (itemInspection || !destination || travelActive || navigationPending.current || movementTransition || lookTransition || !progress.discoveredLocationIds.includes(locationId)) return;
+    if (conversation || itemInspection || !destination || travelActive || navigationPending.current || movementTransition || lookTransition || !progress.discoveredLocationIds.includes(locationId)) return;
 
     const destinationSceneId = arrivalPoint?.sceneId || destination.initialSceneId;
     const destinationScene = getScene(destination.id, destinationSceneId);
@@ -212,7 +219,7 @@ export default function App() {
     travelTimers.current.push(setTimeout(() => {
       setCurrentLocationId(destination.id);
       setCurrentSceneId(destinationSceneId);
-      setCurrentViewId(destinationScene?.initialViewId || null);
+      setCurrentViewId(destination.id === "scandbury-mansion" && destinationSceneId === "exterior" && progress.flags?.scandburyEntryGranted ? "front-open" : destinationScene?.initialViewId || null);
       setLookTransition(null);
       setTravelCurtainVisible(false);
 
@@ -239,9 +246,12 @@ export default function App() {
   };
 
   const activateSceneMarker = async (marker) => {
-    if (itemInspection || navigationPending.current || movementTransition || lookTransition || travelActive) return;
+    if (conversation || itemInspection || navigationPending.current || movementTransition || lookTransition || travelActive) return;
     if (marker.id === "scandbury-intercom") {
-      setNavigationMessage("Call button pressed. Intercom dialogue is not connected yet.");
+      playEffect("/assets/audio/intercom/call-buzzer.wav", 0.65);
+      setNavigationMessage("");
+      setDialogueNotice("");
+      setProgress((current) => beginConversation(current, intercomDialogue));
       return;
     }
     if (marker.action === "inspection-back") {
@@ -313,7 +323,7 @@ export default function App() {
         commitInspectionHistory();
         navigationPending.current = false;
         setCurrentSceneId(marker.targetSceneId);
-        setCurrentViewId(marker.targetViewId ?? nextScene.initialViewId ?? null);
+        setCurrentViewId(marker.targetViewId ?? (marker.targetSceneId === "exterior" && progress.flags?.scandburyEntryGranted ? "front-open" : nextScene.initialViewId) ?? null);
         focusTimers.current = [];
       }, FOCUS_AUDIO_LEAD_MS));
       return;
@@ -322,7 +332,7 @@ export default function App() {
     // Inspect a separate high-detail plate; retain the view we approached from.
     if (marker.transition?.type === "inspect") {
       const returning = Boolean(marker.returning);
-      const targetViewId = marker.targetViewId ?? nextScene.initialViewId ?? null;
+      const targetViewId = marker.targetViewId === "front" && progress.flags?.scandburyEntryGranted ? "front-open" : marker.targetViewId ?? nextScene.initialViewId ?? null;
       const targetImage = nextScene.views?.[targetViewId]?.image || nextScene.image;
       navigationPending.current = true;
       setNavigationMessage("Loading view…");
@@ -408,7 +418,8 @@ export default function App() {
   };
 
   const handleLook = async (direction, targetViewId) => {
-    if (navigationPending.current || itemInspection || !targetViewId || movementTransition || lookTransition || travelActive || organizerVisible) return;
+    if (targetViewId === "front" && progress.flags?.scandburyEntryGranted) targetViewId = "front-open";
+    if (conversation || navigationPending.current || itemInspection || !targetViewId || movementTransition || lookTransition || travelActive || organizerVisible) return;
     const currentScene = getScene(currentLocationId, currentSceneId);
     if (!currentScene?.views?.[targetViewId]) return;
 
@@ -444,8 +455,44 @@ export default function App() {
     }, fadeOut + hold + fadeIn));
   };
 
+  const finishConversation = async (expectedNodeId) => {
+    const node = conversation && intercomDialogue.nodes[conversation.nodeId];
+    if (!node?.outcome || expectedNodeId !== conversation.nodeId || navigationPending.current) return;
+    const next = completeConversation(progress, intercomDialogue, expectedNodeId);
+    if (next === progress) return;
+    navigationPending.current = true;
+    setFinishingConversation(true);
+    setDialogueNotice("");
+    const targetView = next.flags?.scandburyEntryGranted ? "front-open" : "front";
+    try { await prepareSceneImage(getScene("scandbury-mansion", "exterior").views[targetView].image); }
+    catch {
+      navigationPending.current = false;
+      setFinishingConversation(false);
+      setDialogueNotice("The view could not be loaded. Please try again.");
+      return;
+    }
+    setFinishingConversation(false);
+    setProgress(next);
+    setNavigationMessage("Conversation note filed in Pear Files.");
+    inspectionHistory.current = [];
+    setCanInspectBack(false);
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    const fadeOut = reduced ? 90 : 220, hold = reduced ? 0 : 300, fadeIn = reduced ? 90 : 320;
+    navigationPending.current = true;
+    setMovementTransition({ type: "fade", fadeOut, hold, fadeIn });
+    movementTimers.current.push(setTimeout(() => {
+      setCurrentSceneId("exterior");
+      setCurrentViewId(next.flags?.scandburyEntryGranted ? "front-open" : "front");
+    }, fadeOut + hold / 2));
+    movementTimers.current.push(setTimeout(() => {
+      setMovementTransition(null);
+      navigationPending.current = false;
+      movementTimers.current = [];
+    }, fadeOut + hold + fadeIn));
+  };
+
   const onHudPointerDown = (event) => {
-    if (transition !== "idle" || travelActive) return;
+    if (conversation || transition !== "idle" || travelActive) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = { x: event.clientX, y: event.clientY, start: hudPosition };
     moved.current = false;
@@ -501,6 +548,7 @@ export default function App() {
           currentSceneId={currentSceneId}
           onUnreadChange={setOrganizerUnread}
           documents={Object.values(progress.documents)}
+          conversationNotes={progress.conversationNotes ?? []}
           discoveredLocationIds={progress.discoveredLocationIds}
           onInspectDocument={(report) => setItemInspection({ kind: "document", source: "organizer", report })}
         />
@@ -555,6 +603,9 @@ export default function App() {
         onCloseStart={() => playEffect(FOCUS_SOUND_OUT, 0.46)}
         onClose={() => setItemInspection(null)}
       />}
+      {conversation && <ConversationDialog definition={intercomDialogue} active={conversation} busy={finishingConversation} notice={dialogueNotice}
+        onAdvance={(nodeId, choiceId) => setProgress((current) => advanceConversation(current, intercomDialogue, nodeId, choiceId))}
+        onComplete={finishConversation} />}
       {saveFailed && <p className="progress-save-notice" role="status">Local saving is unavailable. Case records remain available for this session, but may not survive a reload.</p>}
       {navigationMessage && <div className="transition-status" role="status">{navigationMessage}</div>}
       <MeaningfulAudioIndicator active={meaningfulAudio.active} firstUse={meaningfulAudio.firstUse} />

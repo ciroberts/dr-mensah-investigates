@@ -122,6 +122,7 @@ export const caseScenes = {
             alt: "Scandbury Mansion viewed from the roadside with the front gates open",
             look: { left: "left", right: "right" },
             markers: [
+              { id: "scandbury-enter-grounds", x: 52, y: 73, label: "Enter the grounds", type: "persistent", targetSceneId: "inside-gate", transition: { type: "warp", surface: "pavement" } },
               { id: "scandbury-intercom-open", x: 38.9, y: 61.7, label: "Inspect Intercom", type: "proximity", radius: 160, targetSceneId: "gate-close", transition: { type: "inspect", originX: 38.9, originY: 61.7 } },
             ],
           },
