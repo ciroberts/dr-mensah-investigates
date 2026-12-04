@@ -8,7 +8,7 @@ import { caseMap, mapRegions, mapLocations as authoredMapLocations } from "../ca
 import { initialCollabNotes } from "../cases/001-Scandbury/collabNotes";
 const notebookPages = initialCollabNotes;
 
-export default function OrganizerScreen({ onTravel, onClose, isVisible = true, canWorldTravel = false, currentLocationId, currentSceneId, onUnreadChange, documents = [], discoveredLocationIds = [], onInspectDocument }) {
+export default function OrganizerScreen({ onTravel, onClose, isVisible = true, canWorldTravel = false, currentLocationId, currentSceneId, onUnreadChange, documents = [], conversationNotes = [], discoveredLocationIds = [], onInspectDocument }) {
 
   /* =========================================================
      COLLAB NOTES STATE
@@ -520,6 +520,11 @@ export default function OrganizerScreen({ onTravel, onClose, isVisible = true, c
               <div className="pear-system-card"><strong>Case documents</strong><p>Original assignment records are retained here.</p></div>
               {documents.length === 0 && <p>No documents filed.</p>}
               {documents.map((document) => <button className="pear-call-row" type="button" key={document.id} onClick={() => onInspectDocument?.(document)}><span>Case Intake Report<small>{document.title}</small></span><b>↗</b></button>)}
+              {conversationNotes.length > 0 && <div className="pear-system-card"><strong>Conversation notes</strong><p>Completed exchanges, retained in chronological order.</p></div>}
+              {conversationNotes.map((note) => <details className="pear-conversation-note" key={note.id}>
+                <summary>{note.title}</summary><p>{note.summary}</p>
+                {note.transcript.map((line, index) => <p key={`${line.nodeId || line.choiceId}-${index}`}><strong>{line.speaker}: </strong>{line.text}</p>)}
+              </details>)}
             </div>
           )}
 
