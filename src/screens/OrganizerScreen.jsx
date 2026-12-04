@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import CaseIntakeReport from "../components/documents/CaseIntakeReport";
 import { useCommunications } from "../communications/useCommunications.js";
 import "../styles/organizer.css";
 
@@ -8,7 +9,7 @@ import { caseMap, mapRegions, mapLocations as authoredMapLocations } from "../ca
 import { initialCollabNotes } from "../cases/001-Scandbury/collabNotes";
 const notebookPages = initialCollabNotes;
 
-export default function OrganizerScreen({ onTravel, onClose, isVisible = true, canWorldTravel = false, currentLocationId, currentSceneId, onUnreadChange, documents = [], conversationNotes = [], discoveredLocationIds = [], onInspectDocument }) {
+export default function OrganizerScreen({ onTravel, onClose, isVisible = true, canWorldTravel = false, currentLocationId, currentSceneId, onUnreadChange, documents = [], conversationNotes = [], discoveredLocationIds = [] }) {
 
   /* =========================================================
      COLLAB NOTES STATE
@@ -62,6 +63,11 @@ export default function OrganizerScreen({ onTravel, onClose, isVisible = true, c
   ========================================================= */
 
   const [pearApp, setPearApp] = useState("home");
+  const [fileId, setFileId] = useState(null);
+  const [scanScale, setScanScale] = useState(1);
+  const pearScreen = useRef(null);
+  const fileReport = documents.find((document) => document.id === fileId);
+  useEffect(() => { if (pearApp === "files" && pearScreen.current) pearScreen.current.scrollTop = 0; }, [pearApp, fileId]);
   const [arrivalMenuOpen, setArrivalMenuOpen] = useState(false);
   const communications = useCommunications({
     locationId: currentLocationId,
@@ -217,7 +223,7 @@ export default function OrganizerScreen({ onTravel, onClose, isVisible = true, c
 
 
   return (
-    <main className={`organizer-screen${isVisible ? "" : " organizer-screen--stowed"}`}>
+    <main className={`organizer-screen${isVisible ? "" : " organizer-screen--stowed"}${pearApp === "files" && fileReport ? " organizer-screen--reading-document" : ""}`}>
 
       <section className="organizer">
 
@@ -375,7 +381,7 @@ export default function OrganizerScreen({ onTravel, onClose, isVisible = true, c
             PEAR
         ====================================================== */}
 
-        <div className="pear-live-screen">
+        <div ref={pearScreen} className="pear-live-screen">
 
 
           {/* ===================================================
@@ -515,16 +521,25 @@ export default function OrganizerScreen({ onTravel, onClose, isVisible = true, c
           )}
 
           {pearApp === "files" && (
-            <div className="pear-app-screen">
-              <div className="pear-app-header"><button type="button" onClick={() => setPearApp("home")} aria-label="Back to Pear home">‹</button><strong>Files</strong></div>
-              <div className="pear-system-card"><strong>Case documents</strong><p>Original assignment records are retained here.</p></div>
-              {documents.length === 0 && <p>No documents filed.</p>}
-              {documents.map((document) => <button className="pear-call-row" type="button" key={document.id} onClick={() => onInspectDocument?.(document)}><span>Case Intake Report<small>{document.title}</small></span><b>↗</b></button>)}
-              {conversationNotes.length > 0 && <div className="pear-system-card"><strong>Conversation notes</strong><p>Completed exchanges, retained in chronological order.</p></div>}
-              {conversationNotes.map((note) => <details className="pear-conversation-note" key={note.id}>
-                <summary>{note.title}</summary><p>{note.summary}</p>
-                {note.transcript.map((line, index) => <p key={`${line.nodeId || line.choiceId}-${index}`}><strong>{line.speaker}: </strong>{line.text}</p>)}
-              </details>)}
+            <div className={`pear-app-screen${fileReport ? " pear-document-view" : ""}`}>
+              {fileReport ? <>
+                <div className="pear-app-header pear-document-header"><button type="button" onClick={() => setFileId(null)} aria-label="Back to Files">‹</button><strong>Case {fileReport.caseReference} · Intake</strong></div>
+                <div className="pear-document-tools" aria-label="Document text size"><span>Digital copy</span>
+                  <button type="button" aria-label="Reduce report text size" disabled={scanScale <= 1} onClick={() => setScanScale((value) => Math.max(1, value - .25))}>A−</button>
+                  <button type="button" aria-label="Increase report text size" disabled={scanScale >= 2} onClick={() => setScanScale((value) => Math.min(2, value + .25))}>A+</button>
+                </div>
+                <div className="pear-document-paper" style={{ '--scan-scale': scanScale }}><CaseIntakeReport report={fileReport} /></div>
+              </> : <>
+                <div className="pear-app-header"><button type="button" onClick={() => setPearApp("home")} aria-label="Back to Pear home">‹</button><strong>Files</strong></div>
+                <div className="pear-system-card"><strong>Case documents</strong><p>Original assignment records are retained here.</p></div>
+                {documents.length === 0 && <p>No documents filed.</p>}
+                {documents.map((document) => <button className="pear-call-row" type="button" key={document.id} onClick={() => { setScanScale(1); setFileId(document.id); }}><span>Case Intake Report<small>{document.title}</small></span><b>↗</b></button>)}
+                {conversationNotes.length > 0 && <div className="pear-system-card"><strong>Conversation notes</strong><p>Completed exchanges, retained in chronological order.</p></div>}
+                {conversationNotes.map((note) => <details className="pear-conversation-note" key={note.id}>
+                  <summary>{note.title}</summary><p>{note.summary}</p>
+                  {note.transcript.map((line, index) => <p key={`${line.nodeId || line.choiceId}-${index}`}><strong>{line.speaker}: </strong>{line.text}</p>)}
+                </details>)}
+              </>}
             </div>
           )}
 

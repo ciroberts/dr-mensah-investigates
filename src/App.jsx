@@ -44,13 +44,8 @@ const REDUCED_FADE_IN_MS = 90;
 const FOCUS_AUDIO_LEAD_MS = 95;
 const FOCUS_SOUND_IN = "/assets/audio/focus/focus-zoom-in.mp3";
 const FOCUS_SOUND_OUT = "/assets/audio/focus/focus-zoom-out.mp3";
-const FOOTSTEP_VARIANTS = {
-  pavement: "/assets/audio/footsteps/pavement/step-01.mp3",
-  gravel: "/assets/audio/footsteps/gravel/step-01.mp3",
-  wood: "/assets/audio/footsteps/wood/step-01.mp3",
-  hard: "/assets/audio/footsteps/hard/step-01.mp3",
-  soft: "/assets/audio/footsteps/soft/step-01.mp3",
-};
+// The approved grounds-entry cue is shared by world travel and view changes.
+const WORLD_CHANGE_SOUND = "/assets/audio/footsteps/pavement/step-01.mp3";
 // Keep decoded/loaded focus cues ready. Creating an Audio object at click time
 // can make the sound arrive after a CSS animation has already begun.
 const focusSounds = new Map();
@@ -116,7 +111,7 @@ export default function App() {
   const [discoveredMarkers, setDiscoveredMarkers] = useState(() => new Set(Array.isArray(progress.discoveredMarkers) ? progress.discoveredMarkers : []));
   const [organizerOpen, setOrganizerOpen] = useState(false);
   const [transition, setTransition] = useState("idle");
-  const [hudPosition, setHudPosition] = useState({ x: 0.955, y: 0.84 });
+  const [hudPosition, setHudPosition] = useState(() => progress.hudPosition && Number.isFinite(progress.hudPosition.x) && Number.isFinite(progress.hudPosition.y) ? clampHud(progress.hudPosition) : clampHud({ x: 0.955, y: 0.84 }));
   const [travelCurtainVisible, setTravelCurtainVisible] = useState(false);
   const [travelActive, setTravelActive] = useState(false);
   const [locationTitle, setLocationTitle] = useState(null);
@@ -127,8 +122,6 @@ export default function App() {
   const lookTimers = useRef([]);
   const movementTimers = useRef([]);
   const focusTimers = useRef([]);
-  const drag = useRef(null);
-  const moved = useRef(false);
 
   useEffect(() => () => {
     clearTimeout(timer.current);
@@ -154,10 +147,10 @@ export default function App() {
     try {
       setSaveFailed(!saveProgress(window.localStorage, {
         ...progress, locationId: currentLocationId, sceneId: currentSceneId,
-        viewId: currentViewId, discoveredMarkers: [...discoveredMarkers],
+        viewId: currentViewId, hudPosition, discoveredMarkers: [...discoveredMarkers],
       }));
     } catch { setSaveFailed(true); }
-  }, [progress, currentLocationId, currentSceneId, currentViewId, discoveredMarkers]);
+  }, [progress, currentLocationId, currentSceneId, currentViewId, discoveredMarkers, hudPosition]);
 
   const beginAssignment = () => {
     if (travelActive) return;
@@ -210,6 +203,7 @@ export default function App() {
     setLocationTitle(null);
     setTravelActive(true);
     setTravelCurtainVisible(true);
+    travelTimers.current.push(setTimeout(() => playEffect(WORLD_CHANGE_SOUND, .37), 120));
 
     // Travel begins from the map. Put the organizer away beneath the fade rather
     // than showing the normal organizer-to-HUD stow animation during the cut.
@@ -358,6 +352,7 @@ export default function App() {
     const motion = marker.transition?.type;
     // Non-travel object interactions retain immediate scene swaps.
     if (motion !== "warp" && motion !== "walk") {
+      playEffect(WORLD_CHANGE_SOUND, .37);
       setCurrentSceneId(marker.targetSceneId);
       setCurrentViewId(nextScene.initialViewId || null);
       return;
@@ -373,7 +368,7 @@ export default function App() {
       const duration = 620;
       setMovementTransition({ type: marker.transition?.direction === "backward" ? "pull" : "push", targetImage, duration,
         originX: marker.transition?.originX ?? 50, originY: marker.transition?.originY ?? 54 });
-      const footstep = FOOTSTEP_VARIANTS[marker.transition?.surface] || FOOTSTEP_VARIANTS.pavement;
+      const footstep = WORLD_CHANGE_SOUND;
       movementTimers.current.push(setTimeout(() => playEffect(footstep, 0.37), 120));
       movementTimers.current.push(setTimeout(() => {
         setCurrentSceneId(marker.targetSceneId);
@@ -393,8 +388,7 @@ export default function App() {
     const fadeIn = reducedMotion ? REDUCED_FADE_IN_MS : CINEMATIC_FADE_IN_MS;
     setMovementTransition({ type: "fade", fadeOut, hold, fadeIn });
 
-    const surface = marker.transition?.surface || "pavement";
-    const footstep = FOOTSTEP_VARIANTS[surface] || FOOTSTEP_VARIANTS.pavement;
+    const footstep = WORLD_CHANGE_SOUND;
     // Step sounds belong to physical movement only, not left/right looking.
     movementTimers.current.push(setTimeout(() => playEffect(footstep, 0.37), Math.round(fadeOut * 0.55)));
     // Swap the underlying photograph when the black curtain is fully opaque.
@@ -430,6 +424,7 @@ export default function App() {
       catch { navigationPending.current = false; setNavigationMessage("Could not load this view. Please try again."); return; }
       setNavigationMessage("");
       setLookTransition({ direction, targetViewId });
+      lookTimers.current.push(setTimeout(() => playEffect(WORLD_CHANGE_SOUND, .37), 120));
       lookTimers.current.push(setTimeout(() => {
         setCurrentViewId(targetViewId);
         setLookTransition(null);
@@ -446,6 +441,7 @@ export default function App() {
     const hold = reducedMotion ? REDUCED_BLACK_HOLD_MS : CINEMATIC_BLACK_HOLD_MS;
     const fadeIn = reducedMotion ? REDUCED_FADE_IN_MS : CINEMATIC_FADE_IN_MS;
     setMovementTransition({ type: "fade", fadeOut, hold, fadeIn });
+    movementTimers.current.push(setTimeout(() => playEffect(WORLD_CHANGE_SOUND, .37), Math.round(fadeOut * .55)));
     movementTimers.current.push(setTimeout(() => {
       setCurrentViewId(targetViewId);
     }, fadeOut + Math.round(hold / 2)));
@@ -480,6 +476,7 @@ export default function App() {
     const fadeOut = reduced ? 90 : 220, hold = reduced ? 0 : 300, fadeIn = reduced ? 90 : 320;
     navigationPending.current = true;
     setMovementTransition({ type: "fade", fadeOut, hold, fadeIn });
+    movementTimers.current.push(setTimeout(() => playEffect(WORLD_CHANGE_SOUND, .37), Math.round(fadeOut * .55)));
     movementTimers.current.push(setTimeout(() => {
       setCurrentSceneId("exterior");
       setCurrentViewId(next.flags?.scandburyEntryGranted ? "front-open" : "front");
@@ -491,27 +488,32 @@ export default function App() {
     }, fadeOut + hold + fadeIn));
   };
 
-  const onHudPointerDown = (event) => {
-    if (conversation || transition !== "idle" || travelActive) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { x: event.clientX, y: event.clientY, start: hudPosition };
-    moved.current = false;
-  };
-
-  const onHudPointerMove = (event) => {
-    if (!drag.current) return;
-    const dx = event.clientX - drag.current.x;
-    const dy = event.clientY - drag.current.y;
-    if (Math.hypot(dx, dy) > 5) moved.current = true;
-    if (!moved.current) return;
-    setHudPosition(clampHud({
-      x: drag.current.start.x + dx / window.innerWidth,
-      y: drag.current.start.y + dy / window.innerHeight,
-    }));
-  };
-
-  const onHudPointerUp = () => { drag.current = null; };
-  const onHudPointerCancel = () => { drag.current = null; };
+  // Prototype-only hidden return. Set VITE_ENABLE_TEST_SHORTCUTS=false to disable.
+  useEffect(() => {
+    if (import.meta.env.VITE_ENABLE_TEST_SHORTCUTS === "false") return;
+    const returnToDesk = (event) => {
+      if (event.code !== "KeyD" || !event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey || event.repeat) return;
+      if (event.target.closest?.('input, textarea, [contenteditable="true"]')) return;
+      if (currentScreen !== "investigation" || conversation || itemInspection || travelActive || movementTransition || lookTransition || navigationPending.current || transition !== "idle") return;
+      event.preventDefault();
+      setOrganizerOpen(false);
+      inspectionHistory.current = [];
+      setCanInspectBack(false);
+      const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      const fadeOut = reduced ? 90 : 220, hold = reduced ? 0 : 300, fadeIn = reduced ? 90 : 320;
+      navigationPending.current = true;
+      setMovementTransition({ type: "fade", fadeOut, hold, fadeIn });
+      movementTimers.current.push(setTimeout(() => playEffect(WORLD_CHANGE_SOUND, .37), 120));
+      movementTimers.current.push(setTimeout(() => {
+        setCurrentLocationId(INITIAL_LOCATION_ID);
+        setCurrentSceneId(INITIAL_SCENE_ID);
+        setCurrentViewId(null);
+      }, fadeOut + hold / 2));
+      movementTimers.current.push(setTimeout(() => { setMovementTransition(null); navigationPending.current = false; movementTimers.current = []; }, fadeOut + hold + fadeIn));
+    };
+    window.addEventListener("keydown", returnToDesk);
+    return () => window.removeEventListener("keydown", returnToDesk);
+  }, [currentScreen, conversation, itemInspection, travelActive, movementTransition, lookTransition, transition]);
 
   const scene = getScene(currentLocationId, currentSceneId);
   const organizerVisible = organizerOpen && transition !== "closing";
@@ -550,7 +552,6 @@ export default function App() {
           documents={Object.values(progress.documents)}
           conversationNotes={progress.conversationNotes ?? []}
           discoveredLocationIds={progress.discoveredLocationIds}
-          onInspectDocument={(report) => setItemInspection({ kind: "document", source: "organizer", report })}
         />
       </div>
 
@@ -567,10 +568,7 @@ export default function App() {
       {!organizerOpen && transition === "idle" && !travelActive && (
         <FieldHud
           position={hudPosition}
-          onPointerDown={onHudPointerDown}
-          onPointerMove={onHudPointerMove}
-          onPointerUp={onHudPointerUp}
-          onPointerCancel={onHudPointerCancel}
+          onPositionChange={(position) => { if (!conversation && !itemInspection && transition === "idle" && !travelActive) setHudPosition(clampHud(position)); }}
           onOpenOrganizer={openOrganizer}
           unreadCount={organizerUnread}
         />
