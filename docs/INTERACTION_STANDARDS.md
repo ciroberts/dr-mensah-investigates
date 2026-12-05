@@ -92,3 +92,15 @@ The older front motion plate/mask described above is retained but inactive on th
 ## Authored conversations
 
 Use `ConversationDialog` with a case definition and the pure transitions in `dialogue/conversationProgress.js`. See [INTERCOM_DIALOGUE.md](INTERCOM_DIALOGUE.md) for node/choice/outcome authoring, audio handoff and the first intercom script. Conversations stay modal until an authored ending, persist their current reply through reload, and append immutable notes to Pear Files only on completion. Scene movement and organiser/map actions are guarded during a conversation. Recorded NPC audio is optional; subtitles remain visible and failed playback never blocks progression. No synthetic device voice is silently substituted.
+
+## Pear document reading and movable field controls
+
+Pear Files opens a saved intake record inside the tablet, using the same crisp HTML report renderer with a compact ivory digital-copy layout. It scrolls in the existing Pear screen; A−/A+ change text size and Back to Files returns to the list. Phone document reading frames the existing physical tablet more closely rather than opening a separate document modal. The original desk document keeps its established world inspection transition. Neither reading path rewrites the intake record or re-registers completion.
+
+Hold either field icon (or its handle) for 350ms to drag the whole organiser/inventory group. Quick clicks still open the organiser; releasing a held gesture does not. Pointer capture, touch cancellation, viewport clamping, keyboard arrow movement on the handle and local saved position are supported. The inventory remains its existing placeholder.
+
+World travel, forward/back movement and left/right views now share the approved grounds-entry cue (`footsteps/pavement/step-01.mp3`). This supersedes the earlier sound-free directional turns and surface-specific movement cues at the user's request. Keep one cue per committed transition; failed/preloaded view requests do not play it. Object/document inspections retain their lens cue, while tablet app/document navigation stays silent.
+
+## Temporary prototype desk return
+
+Alt+Shift+D returns to the investigator's desk without resetting investigation, conversation, intake or discovery progress. It closes an idle organiser and uses the existing fade style. It is ignored during dialogue, world inspections, text entry and active transitions. The hidden shortcut is enabled for this prototype in dev/builds; set `VITE_ENABLE_TEST_SHORTCUTS=false` to disable it. Remove the prototype hook before the completed release. Ctrl+D is not intercepted because it is the browser bookmark shortcut.

@@ -195,3 +195,8 @@
 .meaningful-audio-indicator__bars i:nth-child(4) { height: 13px; animation-delay: -.1s; }
 .meaningful-audio-indicator__bars i:nth-child(5) { height: 6px; animation-delay: -.35s; }
 @keyframes mensah-audio-bars { to { transform: scaleY(.35); opacity: .65; } }
+
+.field-hud { touch-action: none; user-select: none; -webkit-user-select: none; }
+.field-hud--dragging, .field-hud--dragging button { cursor: grabbing; }
+.field-hud--dragging { filter: drop-shadow(0 0 6px #ddb97588); }
+.field-hud { -webkit-touch-callout: none; }

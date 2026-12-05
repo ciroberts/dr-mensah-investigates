@@ -1454,3 +1454,39 @@
   visibility: visible;
   transform: translateX(-50%) translateY(0);
 }
+
+/* Digital copy remains inside the physical Pear screen, with live crisp text. */
+.pear-document-header { position: sticky; top: 0; z-index: 3; background: #171a17; margin: 0; padding: 8px 0; }
+.pear-document-tools { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+.pear-document-tools span { flex: 1; }
+.pear-document-tools button { min-width: 32px; min-height: 32px; color: #eae0c9; background: #282c25; border: 1px solid #6b654e; border-radius: 3px; }
+.pear-document-paper .intake-paper { width: 100%; margin: 0; padding: 12px; color: #28231c; font-size: calc(12px * var(--scan-scale)); line-height: 1.55; box-shadow: none; }
+.pear-document-paper .intake-letterhead>p { font-size: 1.35em; }
+.pear-document-paper .intake-letterhead__rule { gap: 5px; font-size: .8em; }
+.pear-document-paper .firm-mark { width: 60px; height: 40px; }
+.pear-document-paper .intake-document-heading { min-height: 0; padding: 18px 0 8px; }
+.pear-document-paper .intake-document-heading h1 { font-size: 1.35em; }
+.pear-document-paper .intake-document-heading>p, .pear-document-paper .intake-case-title { font-size: 1em; }
+.pear-document-paper .intake-document-heading .official-seal { position: relative; top: auto; right: auto; margin: 10px auto; transform: rotate(-8deg) scale(.75); }
+.pear-document-paper .intake-section { margin-top: 16px; }
+.pear-document-paper .intake-section h2 { font-size: 1.15em; padding: 4px; }
+.pear-document-paper .intake-fields--paired, .pear-document-paper .intake-body-grid { display: block; font-size: 1em; }
+.pear-document-paper .intake-fields>div { display: block; padding: 6px; border-right: 0; }
+.pear-document-paper .intake-section__body { padding: 0; }
+.pear-document-paper .intake-attachments__body { padding: 6px; }
+.pear-document-paper .intake-photo img { max-width: 100%; }
+.pear-document-paper .intake-direction .intake-section__body { padding: 8px; }
+.pear-document-paper .intake-footer, .pear-document-paper figcaption { font-size: .85em; }
+/* On phones, frame the actual tablet for reading instead of a tiny full spread. */
+@media (max-width: 650px) {
+  .organizer-screen--reading-document { position: relative; height: 100dvh; min-height: 100dvh; padding: 0; }
+  .organizer-screen--reading-document .organizer { position: absolute; width: 330vw; max-width: none; left: 50%; top: 50%; transform: translate(-68.7%, -39.95%); }
+  .organizer-screen--reading-document .pear-live-screen { padding: 12px; }
+  .organizer-screen--reading-document .pear-document-header { font-size: 13px; }
+  .organizer-screen--reading-document .pear-document-tools { font-size: 12px; }
+}
+.pear-document-tools button, .pear-document-header button { min-width: 44px; min-height: 44px; }
+.pear-document-header strong { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 650px) {
+  .organizer-screen--reading-document .organizer-close-tab { right: 18%; top: 9%; }
+}
