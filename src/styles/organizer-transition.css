@@ -168,7 +168,7 @@
   pointer-events: none;
 }
 
-/* Game-level cue for meaningful authored audio. Hidden until AudioPlaybackState activates it. */
+/* Meaningful authored audio: visibility follows actual media playback. */
 .meaningful-audio-indicator {
   position: fixed;
   z-index: 60;
@@ -200,3 +200,6 @@
 .field-hud--dragging, .field-hud--dragging button { cursor: grabbing; }
 .field-hud--dragging { filter: drop-shadow(0 0 6px #ddb97588); }
 .field-hud { -webkit-touch-callout: none; }
+
+.meaningful-audio-indicator--inline { position: static; color: #89c49b; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .meaningful-audio-indicator__bars i { animation: none; } }

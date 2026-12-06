@@ -9,7 +9,7 @@ export const intercomDialogue = {
   },
   start: 'greeting', repeatStarts: ['returning', 'returning-again'],
   nodes: {
-    greeting: { text: 'Good day. Scandbury Residence. How may I assist you?', next: 'introduction' },
+    greeting: { audio: '/assets/audio/intercom/butler-greeting.mp3', text: 'Good day. Scandbury Residence. How may I assist?', next: 'introduction' },
     returning: { text: 'Scandbury Residence. Yes, how may I help you?', next: 'introduction' },
     'returning-again': { text: 'Yes? Is there something further I can help you with?', next: 'introduction' },
     introduction: { choices: [
