@@ -10,13 +10,13 @@ The buzzer is `public/assets/audio/intercom/call-buzzer.wav`: a procedural, low-
 
 ## Voice recording handoff
 
-No generated/recorded butler voice is included yet. The working conversation is subtitled. Add an approved MP3/WAV path as `audio` on each NPC node; the existing renderer plays it after connection, stops it on advancing/dismissal, exposes mute and leaves subtitles visible even if playback fails. No missing-file URL is shipped, and no device speech voice is enabled automatically. Player replies remain text choices.
+The supplied first greeting is installed at `/assets/audio/intercom/butler-greeting.mp3`, preserving the uploaded MP3 byte-for-byte and its existing intercom effect. Its subtitle is “Good day. Scandbury Residence. How may I assist?” Other NPC lines remain text-only until recordings arrive. Add an approved MP3/WAV path as `audio` on each remaining NPC node; the existing renderer plays it after connection, stops it on advancing/dismissal, exposes mute and leaves subtitles visible even if playback fails. No missing-file URL is shipped, and no device speech voice is enabled automatically. Player replies remain text choices.
 
 Use a calm, courteous adult British butler delivery, restrained and slightly muffled as heard through an intercom. Do not add a name, biography or ad-libbed case details. Record these as separate files so branching remains authored:
 
 | Node/file stem | Exact line |
 | --- | --- |
-| greeting | Good day. Scandbury Residence. How may I assist you? |
+| greeting | Good day. Scandbury Residence. How may I assist? |
 | returning | Scandbury Residence. Yes, how may I help you? |
 | returning-again | Yes? Is there something further I can help you with? |
 | contact | Thank you. Please tell me the purpose of your visit. |
@@ -28,3 +28,13 @@ Use a calm, courteous adult British butler delivery, restrained and slightly muf
 ## Gate outcome
 
 The entry flag is committed only on explicit completion. A fade through black (220ms out, 300ms black hold, 320ms in; reduced-motion alternative) returns from the close-up to the existing authored `front-open` plate. Its persistent entry dot leads to the existing inside-gate scene and Central Palm route. Permission is retained on subsequent calls, left/right turns, map arrivals and reload. The old open-gate artwork differs from the newer closed-gate/perspective set; matching artwork remains a separate visual pass. Background environmental audio is not restarted by this dialogue flow.
+
+## Playback and exterior bed
+
+The reused green-bar `MeaningfulAudioIndicator` lives inside the native dialogue modal so it remains visible in the top layer. It follows `playing`, `waiting`, `pause`, `ended` and `error` media events, never a guessed timer. Mute, skip, completion and component cleanup clear it. Browser autoplay rejection exposes Play voice; Replay voice restarts the clip by explicit user action. Subtitles remain visible in all these states. Reduced motion uses static lit bars.
+
+`ExteriorAmbience` owns one looping player independent of the scene/video renderer. It stays mounted across front/side turns, intercom close-ups, organiser reading, gate release and the current outdoor grounds scenes. Base volume .7 ducks to .32 during actual voice playback using short smooth ramps. Leaving the exterior context or hiding the tab pauses it without rewinding; returning resumes. Gesture listeners retry blocked autoplay; failures never block navigation. Ambience alone does not light the meaningful-voice indicator.
+
+The approved 20-second birds/distant-traffic bed is prepared as a roughly 19.25-second loop (MP3 container duration includes encoder padding), with a 750ms tail/head crossfade, +12dB level correction and 160kbps stereo encoding. The source is unusually quiet (mean about -42dBFS); the corrected asset remains below clipping and is mixed quietly beneath the voice. Reproduce from the original upload with `python scripts/prepare_exterior_ambience.py INPUT` (ffmpeg/ffprobe required). Visual overlays are independent and unchanged.
+
+The later Amara-assisted denial → assistance → retry gate sequence and location/area collab-note summaries are agreed queued work; this audio-only pass does not claim to implement them. The first-pass immediate-entry dialogue/Files transcript behavior above describes current code until that separate story/notes revision is made.

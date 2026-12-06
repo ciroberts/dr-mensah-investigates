@@ -10,7 +10,7 @@ import OrganizerScreen from "./screens/OrganizerScreen";
 import InvestigationScene from "./scenes/InvestigationScene";
 import FieldHud from "./components/FieldHud";
 import LocationTitle from "./components/LocationTitle";
-import MeaningfulAudioIndicator from "./components/MeaningfulAudioIndicator";
+import ExteriorAmbience from "./components/audio/ExteriorAmbience";
 import { INITIAL_LOCATION_ID, INITIAL_SCENE_ID, getLocation, getScene } from "./cases/001-Scandbury/sceneData";
 import "./styles/organizer-transition.css";
 import "./styles/scenes.css";
@@ -116,7 +116,7 @@ export default function App() {
   const [travelActive, setTravelActive] = useState(false);
   const [locationTitle, setLocationTitle] = useState(null);
   const [organizerUnread, setOrganizerUnread] = useState(0);
-  const [meaningfulAudio] = useState({ active: false, firstUse: false });
+  const [voicePlaying, setVoicePlaying] = useState(false);
   const timer = useRef(null);
   const travelTimers = useRef([]);
   const lookTimers = useRef([]);
@@ -601,13 +601,14 @@ export default function App() {
         onCloseStart={() => playEffect(FOCUS_SOUND_OUT, 0.46)}
         onClose={() => setItemInspection(null)}
       />}
-      {conversation && <ConversationDialog definition={intercomDialogue} active={conversation} busy={finishingConversation} notice={dialogueNotice}
+      {conversation && <ConversationDialog definition={intercomDialogue} active={conversation} onPlaybackChange={setVoicePlaying} busy={finishingConversation} notice={dialogueNotice}
         onAdvance={(nodeId, choiceId) => setProgress((current) => advanceConversation(current, intercomDialogue, nodeId, choiceId))}
         onComplete={finishConversation} />}
       {saveFailed && <p className="progress-save-notice" role="status">Local saving is unavailable. Case records remain available for this session, but may not survive a reload.</p>}
       {navigationMessage && <div className="transition-status" role="status">{navigationMessage}</div>}
-      <MeaningfulAudioIndicator active={meaningfulAudio.active} firstUse={meaningfulAudio.firstUse} />
+
     </div>}
+    <ExteriorAmbience active={currentScreen === "investigation" && currentLocationId === "scandbury-mansion" && ["exterior", "gate-close", "inside-gate", "central-palm"].includes(currentSceneId)} voicePlaying={voicePlaying} />
     {/* Keep one curtain mounted across the letter/desk boundary so both fades run. */}
     <div className={`travel-curtain${travelCurtainVisible ? " travel-curtain--visible" : ""}`} aria-hidden="true" />
     </>
