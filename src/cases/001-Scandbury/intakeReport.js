@@ -1,9 +1,10 @@
+import { PUBLIC_CASE_REFERENCE } from "./caseIdentity.js";
 import brief from "./brief.js";
 
 // Original assignment record. Only established briefing and collaboration facts.
 export const scandburyIntakeReport = {
   id: "case-001-intake-original",
-  caseReference: "001",
+  caseReference: PUBLIC_CASE_REFERENCE,
   title: brief.title,
   assignedInvestigator: "Newly appointed investigator, Mensah Investigations",
   supervisingInvestigator: "Dr. Kofi Mensah",

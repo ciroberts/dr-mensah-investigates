@@ -1,3 +1,4 @@
+import "../../styles/case-brief.css";
 import FirmMark from "../branding/FirmMark";
 import OfficialSeal from "../documents/OfficialSeal";
 import CasePhoto from "./CasePhoto";
@@ -48,13 +49,13 @@ export default function CaseBriefDocument({ caseData, onBegin }) {
                 {caseData.signedBy}
             </p>
 
-            <button
+            {onBegin && <button
                 className="begin-button"
                 type="button"
                 onClick={onBegin}
             >
                 Begin Investigation
-            </button>
+            </button>}
 
         </article>
     );

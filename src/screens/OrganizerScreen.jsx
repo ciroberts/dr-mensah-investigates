@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import CaseBriefDocument from "../components/case-brief/CaseBriefDocument";
+import brief from "../cases/001-Scandbury/brief.js";
+import { PERSONAL_LETTER_ID, visibleIntake } from "../cases/001-Scandbury/caseIdentity.js";
 import CaseIntakeReport from "../components/documents/CaseIntakeReport";
 import { useCommunications } from "../communications/useCommunications.js";
 import "../styles/organizer.css";
@@ -6,8 +9,7 @@ import "../styles/organizer.css";
 
 import { caseMap, mapRegions, mapLocations as authoredMapLocations } from "../cases/001-Scandbury/mapData.js";
 
-import { initialCollabNotes } from "../cases/001-Scandbury/collabNotes";
-const notebookPages = initialCollabNotes;
+import { buildCaseNotebook } from "../cases/001-Scandbury/collabNotes";
 
 export default function OrganizerScreen({ onTravel, onClose, isVisible = true, canWorldTravel = false, currentLocationId, currentSceneId, onUnreadChange, documents = [], conversationNotes = [], discoveredLocationIds = [] }) {
 
@@ -38,25 +40,28 @@ export default function OrganizerScreen({ onTravel, onClose, isVisible = true, c
     }
   };
 
-  const [currentPage, setCurrentPage] = useState(0);
-
+  const notebookPages = useMemo(() => buildCaseNotebook(conversationNotes), [conversationNotes]);
+  const [currentPageId, setCurrentPageId] = useState(null);
+  const [notesMode, setNotesMode] = useState('page');
+  const [notesFocused, setNotesFocused] = useState(false);
+  const [notesQuery, setNotesQuery] = useState('');
+  const [targetEntry, setTargetEntry] = useState(null);
+  const notesBody = useRef(null);
+  const searchNotes = useRef(null);
+  const currentPage = Math.max(0, notebookPages.findIndex((item) => item.id === currentPageId));
   const page = notebookPages[currentPage];
-
-  const goPreviousPage = () => {
-    setCurrentPage((current) =>
-      Math.max(0, current - 1)
-    );
-  };
-
-  const goNextPage = () => {
-    setCurrentPage((current) =>
-      Math.min(
-        notebookPages.length - 1,
-        current + 1
-      )
-    );
-  };
-
+  const chooseNote = (pageId, entryId) => { setCurrentPageId(pageId); setTargetEntry(entryId); setNotesMode('page'); setNotesFocused(true); };
+  const goPreviousPage = () => { setCurrentPageId(notebookPages[Math.max(0, currentPage - 1)].id); setNotesMode('page'); setTargetEntry(null); };
+  const goNextPage = () => { setCurrentPageId(notebookPages[Math.min(notebookPages.length - 1, currentPage + 1)].id); setNotesMode('page'); setTargetEntry(null); };
+  useEffect(() => {
+    const body = notesBody.current;
+    if (!body || notesMode !== 'page') return;
+    const entry = [...body.querySelectorAll('[data-entry-id]')].find((element) => element.dataset.entryId === targetEntry);
+    body.scrollTop = entry ? entry.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop : 0;
+  }, [page.id, notesMode, targetEntry]);
+  useEffect(() => { if (notesMode === 'contents') searchNotes.current?.focus({ preventScroll: true }); }, [notesMode]);
+  const locations = [...new Set(notebookPages.map((item) => item.locationLabel))];
+  const query = notesQuery.trim().toLowerCase();
 
   /* =========================================================
      PEAR STATE
@@ -66,7 +71,9 @@ export default function OrganizerScreen({ onTravel, onClose, isVisible = true, c
   const [fileId, setFileId] = useState(null);
   const [scanScale, setScanScale] = useState(1);
   const pearScreen = useRef(null);
-  const fileReport = documents.find((document) => document.id === fileId);
+  const fileReport = visibleIntake(documents.find((document) => document.id === fileId));
+  const fileLetter = fileId === PERSONAL_LETTER_ID;
+  const readingFile = Boolean(fileReport || fileLetter);
   useEffect(() => { if (pearApp === "files" && pearScreen.current) pearScreen.current.scrollTop = 0; }, [pearApp, fileId]);
   const [arrivalMenuOpen, setArrivalMenuOpen] = useState(false);
   const communications = useCommunications({
@@ -122,7 +129,7 @@ export default function OrganizerScreen({ onTravel, onClose, isVisible = true, c
   }, [communications.totalUnread, onUnreadChange]);
 
   useEffect(() => {
-    if (isVisible && page?.amaraNote) communications.markNotesRead();
+    if (isVisible && page?.entries.some((entry) => entry.amaraNote)) communications.markNotesRead();
   }, [page?.id, isVisible]);
 
   const [mapLevel, setMapLevel] = useState("regional");
@@ -223,7 +230,7 @@ export default function OrganizerScreen({ onTravel, onClose, isVisible = true, c
 
 
   return (
-    <main className={`organizer-screen${isVisible ? "" : " organizer-screen--stowed"}${pearApp === "files" && fileReport ? " organizer-screen--reading-document" : ""}`}>
+    <main className={`organizer-screen${isVisible ? "" : " organizer-screen--stowed"}${pearApp === "files" && readingFile ? " organizer-screen--reading-document" : ""}${notesFocused ? " organizer-screen--reading-notes" : ""}`}>
 
       <section className="organizer">
 
@@ -243,139 +250,36 @@ export default function OrganizerScreen({ onTravel, onClose, isVisible = true, c
         ====================================================== */}
 
         <div className="notes-live-screen">
-
-          <div className="notes-meta">
-
-            <span>
-              Added by: {page.username}
-            </span>
-
-            <span>
-              {currentPage + 1} / {notebookPages.length}
-            </span>
-
+          <div className="notes-meta"><span>{notesMode === 'contents' ? 'Contents' : `${page.locationLabel} · ${page.areaLabel}`}</span><span>{currentPage + 1} / {notebookPages.length}</span></div>
+          <div className="notes-page" ref={notesBody}>
+            {notesMode === 'contents' ? <div className="notebook-contents">
+              <h2>collab ✦ notes</h2>
+              <label>Find a note<input ref={searchNotes} type="search" value={notesQuery} onChange={(event) => setNotesQuery(event.target.value)} placeholder="Location, topic or detail" /></label>
+              {locations.map((location) => <section key={location}><h3>{location}</h3>
+                {notebookPages.filter((item) => item.locationLabel === location).map((item) => {
+                  const entries = item.entries.filter((entry) => !query || `${item.locationLabel} ${item.areaLabel} ${entry.title} ${entry.content.join(' ')}`.toLowerCase().includes(query));
+                  return entries.length ? <div key={item.id}><button className="notebook-page-link" type="button" onClick={() => chooseNote(item.id, entries[0].id)}>{item.areaLabel}{item.continuation > 1 ? ` · continued ${item.continuation}` : ''}</button>
+                    {entries.map((entry) => <button className="notebook-entry-link" type="button" key={entry.id} onClick={() => chooseNote(item.id, entry.id)}>{entry.title}</button>)}</div> : null;
+                })}
+              </section>)}
+              {query && !notebookPages.some((item) => item.entries.some((entry) => `${item.locationLabel} ${item.areaLabel} ${entry.title} ${entry.content.join(' ')}`.toLowerCase().includes(query))) && <p>No matching notes.</p>}
+            </div> : <>
+              <p className="notes-time">{page.locationLabel}</p><h2>{page.areaLabel}{page.continuation > 1 ? ` · continued ${page.continuation}` : ''}</h2>
+              {page.entries.map((entry) => <article className="notebook-entry" key={entry.id} data-entry-id={entry.id}>
+                <h3>{entry.title}</h3><div className="notes-sharing"><small>Written by: {entry.createdBy}</small><small>Shared with: {entry.sharedWith}</small></div>
+                <p className="notes-entry-time">{entry.time}</p>
+                {entry.content.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+              </article>)}
+            </>}
           </div>
-
-
-          <div className="notes-page">
-
-            <div className="notes-sharing">
-
-              <small>
-                Created by: {page.createdBy}
-              </small>
-
-              <small>
-                Shared with: {page.sharedWith}
-              </small>
-
-            </div>
-
-
-            <p className="notes-time">
-              {page.time}
-            </p>
-
-
-            <h2>
-              {page.title}
-            </h2>
-
-
-            <p className="notes-subtitle">
-              {page.subtitle}
-            </p>
-
-
-            {page.sketch && (
-
-              <div className="notes-sketch">
-
-                <div className="hatch-sketch">
-                  <div className="hatch-inner" />
-                </div>
-
-                <span>
-                  strange hatch behind shelving
-                </span>
-
-              </div>
-
-            )}
-
-
-            {page.content.map((paragraph, index) => (
-
-              <p key={index}>
-                {paragraph}
-              </p>
-
-            ))}
-
-
-            {page.amaraNote && (
-
-              <p className="amara-note">
-                — Amara
-              </p>
-
-            )}
-
-          </div>
-
-
           <div className="notes-controls">
-
-            <button
-              type="button"
-              onClick={goPreviousPage}
-              disabled={currentPage === 0}
-              aria-label="Previous notebook page"
-            >
-              ‹
-            </button>
-
-
-            <button
-              type="button"
-              aria-label="Notebook index"
-            >
-              ☰
-            </button>
-
-
-            <button
-              type="button"
-              aria-label="Search notebook"
-            >
-              ⌕
-            </button>
-
-
-            <button
-              type="button"
-              aria-label="Upload notes"
-            >
-              ↥
-            </button>
-
-
-            <button
-              type="button"
-              onClick={goNextPage}
-              disabled={
-                currentPage ===
-                notebookPages.length - 1
-              }
-              aria-label="Next notebook page"
-            >
-              ›
-            </button>
-
+            <button type="button" onClick={goPreviousPage} disabled={currentPage === 0} aria-label="Previous notebook page">‹</button>
+            <button type="button" onClick={() => { setNotesMode('contents'); setNotesFocused(true); }} aria-label="Notebook contents">☰</button>
+            <button type="button" onClick={() => { setNotesMode('contents'); setNotesFocused(true); }} aria-label="Search notebook">⌕</button>
+            <button type="button" onClick={() => setNotesFocused((value) => !value)} aria-label={notesFocused ? 'Show full organiser' : 'Read notes'}>{notesFocused ? '↙' : '↗'}</button>
+            <button type="button" onClick={goNextPage} disabled={currentPage === notebookPages.length - 1} aria-label="Next notebook page">›</button>
           </div>
-
         </div>
-
 
         {/* =====================================================
             PEAR
@@ -408,10 +312,10 @@ export default function OrganizerScreen({ onTravel, onClose, isVisible = true, c
                   <small>{communications.unreadMessages ? `${communications.unreadMessages} new` : "No new messages"}</small>
                 </button>
                 <button className="pear-app" type="button" onClick={() => setPearApp("calls")}>
-                  <span>☎</span><strong>CALLS</strong><small>Auto-record enabled</small>
+                  <span>☎</span><strong>CALLS</strong><small>Case contacts</small>
                 </button>
                 <button className="pear-app" type="button" onClick={() => setPearApp("files")}>
-                  <span>▰</span><strong>FILES</strong><small>{documents.length} case documents</small>
+                  <span>▰</span><strong>FILES</strong><small>{documents.length + 1} case documents</small>
                 </button>
               </div>
             </>
@@ -521,24 +425,20 @@ export default function OrganizerScreen({ onTravel, onClose, isVisible = true, c
           )}
 
           {pearApp === "files" && (
-            <div className={`pear-app-screen${fileReport ? " pear-document-view" : ""}`}>
-              {fileReport ? <>
-                <div className="pear-app-header pear-document-header"><button type="button" onClick={() => setFileId(null)} aria-label="Back to Files">‹</button><strong>Case {fileReport.caseReference} · Intake</strong></div>
+            <div className={`pear-app-screen${readingFile ? " pear-document-view" : ""}`}>
+              {readingFile ? <>
+                <div className="pear-app-header pear-document-header"><button type="button" onClick={() => setFileId(null)} aria-label="Back to Files">‹</button><strong>{fileLetter ? "Mensah · Correspondence" : `Case ${fileReport.caseReference} · Intake`}</strong></div>
                 <div className="pear-document-tools" aria-label="Document text size"><span>Digital copy</span>
                   <button type="button" aria-label="Reduce report text size" disabled={scanScale <= 1} onClick={() => setScanScale((value) => Math.max(1, value - .25))}>A−</button>
                   <button type="button" aria-label="Increase report text size" disabled={scanScale >= 2} onClick={() => setScanScale((value) => Math.min(2, value + .25))}>A+</button>
                 </div>
-                <div className="pear-document-paper" style={{ '--scan-scale': scanScale }}><CaseIntakeReport report={fileReport} /></div>
+                <div className="pear-document-paper" style={{ '--scan-scale': scanScale }}>{fileLetter ? <CaseBriefDocument caseData={brief} /> : <CaseIntakeReport report={fileReport} />}</div>
               </> : <>
                 <div className="pear-app-header"><button type="button" onClick={() => setPearApp("home")} aria-label="Back to Pear home">‹</button><strong>Files</strong></div>
                 <div className="pear-system-card"><strong>Case documents</strong><p>Original assignment records are retained here.</p></div>
-                {documents.length === 0 && <p>No documents filed.</p>}
+                <button className="pear-call-row" type="button" onClick={() => { setScanScale(1); setFileId(PERSONAL_LETTER_ID); }}><span>Personal letter from Dr. Mensah<small>Correspondence · Case {brief.caseNumber}</small></span><b>↗</b></button>
+                {documents.length === 0 && <p>No intake report filed.</p>}
                 {documents.map((document) => <button className="pear-call-row" type="button" key={document.id} onClick={() => { setScanScale(1); setFileId(document.id); }}><span>Case Intake Report<small>{document.title}</small></span><b>↗</b></button>)}
-                {conversationNotes.length > 0 && <div className="pear-system-card"><strong>Conversation notes</strong><p>Completed exchanges, retained in chronological order.</p></div>}
-                {conversationNotes.map((note) => <details className="pear-conversation-note" key={note.id}>
-                  <summary>{note.title}</summary><p>{note.summary}</p>
-                  {note.transcript.map((line, index) => <p key={`${line.nodeId || line.choiceId}-${index}`}><strong>{line.speaker}: </strong>{line.text}</p>)}
-                </details>)}
               </>}
             </div>
           )}

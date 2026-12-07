@@ -5,7 +5,7 @@ import { beginConversation, advanceConversation, completeConversation, validConv
 import PhotoInspection from "./components/inspection/PhotoInspection";
 import ReportInspection from "./components/documents/ReportInspection";
 import { emptyProgress, readProgress, registerIntake, saveProgress } from "./state/caseProgress";
-import CaseBriefScreen from "./screens/CaseBriefScreen";
+import EpisodeOpening from "./screens/EpisodeOpening";
 import OrganizerScreen from "./screens/OrganizerScreen";
 import InvestigationScene from "./scenes/InvestigationScene";
 import FieldHud from "./components/FieldHud";
@@ -96,8 +96,9 @@ export default function App() {
   const [itemInspection, setItemInspection] = useState(null);
   const sceneImagePlane = useRef(null);
   const [saveFailed, setSaveFailed] = useState(false);
-  const [currentLocationId, setCurrentLocationId] = useState(conversation ? "scandbury-mansion" : getScene(progress.locationId, progress.sceneId) ? progress.locationId : INITIAL_LOCATION_ID);
+  const [currentLocationId, setCurrentLocationId] = useState(!progress.openingRead ? INITIAL_LOCATION_ID : conversation ? "scandbury-mansion" : getScene(progress.locationId, progress.sceneId) ? progress.locationId : INITIAL_LOCATION_ID);
   const [currentSceneId, setCurrentSceneId] = useState(() => {
+    if (!progress.openingRead) return INITIAL_SCENE_ID;
     if (conversation) return "gate-close";
     const savedScene = getScene(progress.locationId, progress.sceneId);
     if (!savedScene) return INITIAL_SCENE_ID;
@@ -153,15 +154,8 @@ export default function App() {
   }, [progress, currentLocationId, currentSceneId, currentViewId, discoveredMarkers, hudPosition]);
 
   const beginAssignment = () => {
-    if (travelActive) return;
-    setTravelActive(true);
-    setTravelCurtainVisible(true);
-    travelTimers.current.push(setTimeout(() => {
-      setProgress((current) => ({ ...current, openingRead: true }));
-      setCurrentScreen("investigation");
-      setTravelCurtainVisible(false);
-      travelTimers.current.push(setTimeout(() => setTravelActive(false), TRAVEL_FADE_IN_MS));
-    }, TRAVEL_FADE_OUT_MS));
+    setProgress((current) => ({ ...current, openingRead: true }));
+    setCurrentScreen("investigation");
   };
 
   const closeOrganizer = () => {
@@ -305,6 +299,9 @@ export default function App() {
     // Close inspection stays immediate, with one precise mechanical cue in each direction.
     if ((nextScene.fullImagePlane || currentScene?.fullImagePlane) && Boolean(nextScene.focus || currentScene?.focus)) {
       navigationPending.current = true;
+      if (nextScene.focus && nextScene.photographSurface?.high) {
+        try { await prepareSceneImage(nextScene.photographSurface.high); } catch { /* the desk print remains available */ }
+      }
       if (nextScene.detailPatch?.src) {
         // A missing detail plate still permits the original optical inspection.
         try { await prepareSceneImage(nextScene.detailPatch.src); } catch { /* base artwork remains available */ }
@@ -469,7 +466,7 @@ export default function App() {
     }
     setFinishingConversation(false);
     setProgress(next);
-    setNavigationMessage("Conversation note filed in Pear Files.");
+    setNavigationMessage("Investigator’s note added to collab ✦ notes.");
     inspectionHistory.current = [];
     setCanInspectBack(false);
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -521,8 +518,8 @@ export default function App() {
 
   return (
     <>
-    {currentScreen === "brief" && <CaseBriefScreen onBeginInvestigation={beginAssignment} />}
-    {currentScreen === "investigation" && <div className="investigation-shell">
+    {currentScreen === "brief" && <EpisodeOpening onBegin={beginAssignment} />}
+    <div className={`investigation-shell${currentScreen === "brief" ? " investigation-shell--opening" : ""}`} inert={currentScreen === "brief"} aria-hidden={currentScreen === "brief"}>
       <div className={`investigation-world${organizerVisible ? " investigation-world--organizer-open" : ""}`}>
         <InvestigationScene
           scene={scene}
@@ -607,9 +604,9 @@ export default function App() {
       {saveFailed && <p className="progress-save-notice" role="status">Local saving is unavailable. Case records remain available for this session, but may not survive a reload.</p>}
       {navigationMessage && <div className="transition-status" role="status">{navigationMessage}</div>}
 
-    </div>}
+    </div>
     <ExteriorAmbience active={currentScreen === "investigation" && currentLocationId === "scandbury-mansion" && ["exterior", "gate-close", "inside-gate", "central-palm"].includes(currentSceneId)} voicePlaying={voicePlaying} />
-    {/* Keep one curtain mounted across the letter/desk boundary so both fades run. */}
+    {/* Keep the shared travel curtain mounted across scene changes. */}
     <div className={`travel-curtain${travelCurtainVisible ? " travel-curtain--visible" : ""}`} aria-hidden="true" />
     </>
   );

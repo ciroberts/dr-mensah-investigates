@@ -7,6 +7,11 @@ export const INITIAL_SCENE_ID = "desk-main";
 const WORKSTATION_ATMOSPHERE = { steam: { x: 16.2, y: 37.2, width: 6.5, height: 18 } };
 const PERSPECTIVE_IMAGES = "/assets/scenes/001-scandbury-mansion/perspective";
 const PANORAMA_IMAGES = "/assets/scenes/001-scandbury-mansion/panorama";
+const FOUNDING_PHOTOGRAPH = {
+  low: "/assets/photos/mensah-beatrice-opening-1993-desk.webp",
+  high: "/assets/photos/mensah-beatrice-opening-1993.webp",
+  corners: [[28.05,17.32],[42.1,13.5],[43.48,30.18],[29.49,32.73]],
+};
 const WORKSTATION_IMAGE = "/assets/scenes/001-investigator-desk/desk-case-neutral.png";
 
 export const caseScenes = {
@@ -21,6 +26,7 @@ export const caseScenes = {
         image: WORKSTATION_IMAGE,
         atmosphere: WORKSTATION_ATMOSPHERE,
         fullImagePlane: true,
+        photographSurface: FOUNDING_PHOTOGRAPH,
         alt: "Mensah Investigations investigator workstation",
         markers: [
           {
@@ -53,6 +59,7 @@ export const caseScenes = {
         image: WORKSTATION_IMAGE,
         atmosphere: WORKSTATION_ATMOSPHERE,
         fullImagePlane: true,
+        photographSurface: FOUNDING_PHOTOGRAPH,
         alt: "The original Case Intake Report emerging from its Mensah Investigations envelope",
         focus: { x: 54, y: 40, scale: 1.85, centerOnImage: true },
         markers: [
@@ -61,15 +68,15 @@ export const caseScenes = {
       "office-photo": {
         id: "office-photo",
         inspection: "scene-closeup",
-        detailPatch: { src: "/assets/scenes/001-investigator-desk/office-photo-closeup.png", x: 12, y: 0, width: 48, height: 48 },
-        detailImage: "/assets/photos/mensah-amara-office-opening.png",
-        detailAlt: "Dr. Kofi Mensah and Amara Okoye at the Mensah Investigations office",
-        detailCaption: "Mensah Investigations — opening the office",
+        detailImage: "/assets/photos/mensah-beatrice-opening-1993.webp",
+        detailAlt: "Kofi Mensah and Beatrice opening Mensah Investigations in 1993",
+        detailCaption: "Mensah Investigations — opening the office, 1993",
         allowsWorldTravel: false,
         image: WORKSTATION_IMAGE,
         atmosphere: WORKSTATION_ATMOSPHERE,
         fullImagePlane: true,
-        alt: "Dr. Kofi Mensah and Amara Okoye inside the newly established Mensah Investigations office",
+        photographSurface: FOUNDING_PHOTOGRAPH,
+        alt: "Kofi Mensah and Beatrice at the opening of Mensah Investigations in 1993",
         focus: { x: 35, y: 24, scale: 2.25, centerOnImage: true },
         markers: [
         ],
