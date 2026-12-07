@@ -1,0 +1,21 @@
+.episode-intro { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; color: #f6f0e4; }
+.episode-black { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity 650ms ease; }
+.episode-intro--logo .episode-black { opacity: 1; }
+.episode-brand { position: absolute; text-align: center; opacity: 0; pointer-events: none; }
+.episode-intro--logo .episode-brand { animation: episode-brand 2200ms ease both; }
+.episode-brand .firm-mark { width: 150px; height: 102px; margin: 0 auto; filter: brightness(0) invert(1); }
+.episode-brand p { margin-top: 16px; font: 19px/1.5 Georgia,serif; letter-spacing: .18em; }
+.episode-title-card { position: relative; width: min(1050px,90vw); text-align: center; opacity: 0; transition: opacity 180ms ease; }
+.episode-title-card--visible { opacity: 1; }
+.episode-title-card h1 { margin: 0; text-transform: uppercase; font: bold clamp(28px,5.2vw,72px)/1.15 Georgia,serif; letter-spacing: .025em; text-shadow: 0 3px 10px #000, 0 0 55px #000; }
+.episode-intro--title .episode-title-card h1 { animation: episode-impact 140ms ease-out both; }
+.episode-title-card button, .episode-skip { min-height: 48px; padding: 12px 24px; border: 1px solid #ba9865; border-radius: 3px; color: #f6eddc; background: #211a13ee; font: 15px/1.5 system-ui,sans-serif; cursor: pointer; }
+.episode-title-card button { margin-top: 38px; animation: episode-button 1200ms ease both; }
+.episode-intro button:focus-visible { outline: 2px solid #f5ddb0; outline-offset: 4px; }
+.episode-skip { position: absolute; right: 20px; bottom: 20px; font-size: 12px; background: #15120ed9; }
+.episode-intro--leaving .episode-title-card { opacity: 0; }
+.investigation-shell--opening .field-hud, .investigation-shell--opening .world-scene__markers { visibility: hidden; }
+@keyframes episode-brand { 0% { opacity: 0; } 22%,72% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes episode-impact { from { transform: scale(1.015); } to { transform: scale(1); } }
+@keyframes episode-button { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .episode-black, .episode-title-card { transition: none; } .episode-intro--logo .episode-brand { animation: none; opacity: 1; } .episode-title-card button, .episode-intro--title .episode-title-card h1 { animation: none; } }

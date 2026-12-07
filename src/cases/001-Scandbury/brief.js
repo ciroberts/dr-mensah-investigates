@@ -1,5 +1,6 @@
+import { PUBLIC_CASE_REFERENCE } from './caseIdentity.js';
 const scandburyBrief = {
-    caseNumber: "001",
+    caseNumber: PUBLIC_CASE_REFERENCE,
 
     title: "The Vanishing of Edward Scandbury",
 

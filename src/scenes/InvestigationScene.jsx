@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import PhotographSurface from "./PhotographSurface";
 import SceneMarker from "../components/SceneMarker";
 import LookInteractionPoint from "../components/LookInteractionPoint";
 
@@ -158,6 +159,7 @@ export default function InvestigationScene({
         <div ref={imagePlaneRef} className="world-scene__image-wrap" style={focusStyle}>
           <img className="world-scene__image world-scene__image--current" src={image} alt={alt} draggable="false" onLoad={(event) => setImageSize({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} />
           <SceneDetail detail={scene.detailPatch} image={image} />
+          {scene.photographSurface && <PhotographSurface key={scene.photographSurface.high} photograph={scene.photographSurface} width={renderedWidth} height={renderedHeight} focused={Boolean(scene.focus)} />}
           {incomingView?.image && (
             <img
               className="world-scene__image world-scene__image--incoming"
@@ -184,7 +186,7 @@ export default function InvestigationScene({
           <SceneAtmosphere atmosphere={atmosphere} paused={Boolean(movementTransition || lookTransition)} />
         </div>
       ) : (
-        <div className="world-scene__placeholder"><span>MENSAH INVESTIGATIONS · CASE 001</span><h1>Scandbury Mansion</h1><p>{scene.placeholder}</p></div>
+        <div className="world-scene__placeholder"><span>MENSAH INVESTIGATIONS · CASE 576</span><h1>Scandbury Mansion</h1><p>{scene.placeholder}</p></div>
       )}
 
       {movementTransition?.type === "fade" && (

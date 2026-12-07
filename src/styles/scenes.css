@@ -1225,3 +1225,8 @@
   100% { opacity: 0; transform: translate(7px, -20px) scale(1.25, 1.12); }
 }
 @media (prefers-reduced-motion: reduce) { .coffee-steam { display: none; } }
+/* One approved print, projected into the frame at both desk and inspection scale. */
+.world-scene__photograph-plane { position: absolute; inset: 0; pointer-events: none; }
+.world-scene__photograph-plane img { position: absolute; left: 0; top: 0; object-fit: fill; }
+.world-scene__photograph-sharp { transition: opacity 100ms linear; }
+@media (prefers-reduced-motion: reduce) { .world-scene__photograph-sharp { transition: none; } }
